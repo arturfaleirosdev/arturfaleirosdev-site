@@ -9,6 +9,7 @@ if (!defined('RAIZ')) {
 
 const ARQUIVO_MENSAGENS = PRIVADO . '/mensagens.json';
 const ARQUIVO_ENVIOS = PRIVADO . '/envios.json';
+const ARQUIVO_AVISO = PRIVADO . '/aviso.json'; // para onde vai a cópia por e-mail
 const MAX_MENSAGENS = 300;
 const ENVIOS_POR_HORA = 5;  // por conexão
 const ENVIOS_POR_DIA = 100; // somando todo mundo
@@ -42,6 +43,50 @@ function mudar_mensagens(callable $mudar): array
         gravar(ARQUIVO_MENSAGENS, (string) json_encode($lista, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), 0600);
         return $lista;
     });
+}
+
+/* ---------- cópia por e-mail ---------- */
+
+function ler_aviso(): array
+{
+    $a = json_decode((string) @file_get_contents(ARQUIVO_AVISO), true);
+    return is_array($a) && is_string($a['para'] ?? null) && is_string($a['de'] ?? null) ? $a : ['para' => '', 'de' => ''];
+}
+
+/** Guarda o destino e manda um teste. O endereço fica só em dados/privado, nunca na página. */
+function configurar_aviso(string $para): void
+{
+    $para = trim($para);
+    if ($para !== '' && (strlen($para) > 200 || !filter_var($para, FILTER_VALIDATE_EMAIL))) {
+        throw new Falha('Este e-mail não parece certo. Exemplo: nome@email.com', 422);
+    }
+    // O remetente precisa ser do domínio do site. Quem define é o dono, logado, e não o visitante.
+    $dominio = preg_replace('/^www\./', '', strtolower((string) parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST)));
+    $aviso = ['para' => $para, 'de' => "contato@$dominio"];
+    if ($para !== '' && !enviar_email($aviso, 'Teste do seu site', "Deu certo! As mensagens do formulário de contato vão chegar neste e-mail.\n\nSe esta caiu no spam, marque como \"não é spam\".")) {
+        throw new Falha('O servidor não aceitou enviar o e-mail de teste, então nada mudou. As mensagens continuam chegando nesta tela.', 502);
+    }
+    gravar(ARQUIVO_AVISO, (string) json_encode($aviso), 0600);
+}
+
+/** Texto com acento em cabeçalho de e-mail, em pedaços que cabem na linha. */
+function cabecalho_email(string $texto): string
+{
+    preg_match_all('/.{1,10}/us', $texto, $m);
+    $partes = $m[0];
+    return implode("\r\n ", array_map(fn ($p) => '=?UTF-8?B?' . base64_encode($p) . '?=', $partes));
+}
+
+function enviar_email(array $aviso, string $assunto, string $texto, string $responder = ''): bool
+{
+    if (!function_exists('mail')) {
+        return false;
+    }
+    $cabecalhos = ['From' => "Site <{$aviso['de']}>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => 'base64'];
+    if ($responder !== '') {
+        $cabecalhos['Reply-To'] = $responder;
+    }
+    return @mail($aviso['para'], cabecalho_email($assunto), chunk_split(base64_encode($texto)), $cabecalhos);
 }
 
 /** Tira caracteres invisíveis e espaços das pontas. */
@@ -97,4 +142,9 @@ function receber_mensagem(array $dados): void
         array_unshift($lista, ['id' => bin2hex(random_bytes(8)), 'quando' => time(), 'nome' => $nome, 'email' => $email, 'texto' => $texto, 'lida' => false]);
         return $lista;
     });
+    // A mensagem já está guardada: se o e-mail falhar, ela continua na administração.
+    $aviso = ler_aviso();
+    if ($aviso['para'] !== '' && !enviar_email($aviso, "Mensagem do site: $nome", "$texto\n\n----------\nNome: $nome\nE-mail: $email\n\nPara responder, é só usar o botão Responder.", $email)) {
+        error_log('contato: a copia por e-mail nao foi enviada');
+    }
 }

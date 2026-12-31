@@ -146,6 +146,10 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
       <h1 id="titulo-<?= $id ?>" tabindex="-1"><?= $nome ?></h1>
 <?php if ($id === 'mensagens'): ?>
       <p class="explica">O que as pessoas escreveram no formulário de contato do site. Só você vê.</p>
+      <form id="form-aviso" class="aviso-email" novalidate>
+        <div id="campo-aviso"></div>
+        <div class="linha-botoes"><button class="botao" type="submit">Salvar e enviar teste</button><p id="retorno-aviso" class="retorno" role="status"></p></div>
+      </form>
       <div id="lista-mensagens"></div>
 <?php elseif ($id === 'conta'): ?>
       <p class="explica">Troque a senha desta área ou encerre a sessão neste aparelho.</p>

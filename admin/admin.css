@@ -262,3 +262,4 @@ dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .mensagem h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 1.25rem; overflow-wrap: anywhere; }
 .mensagem-dados { color: var(--suave); font-size: .9375rem; overflow-wrap: anywhere; }
 .mensagem-texto { margin-bottom: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aviso-email { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--linha); }

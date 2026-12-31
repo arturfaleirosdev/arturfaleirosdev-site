@@ -81,7 +81,12 @@ try {
                 $lista = $atual;
                 return array_map(fn ($m) => ['lida' => true] + $m, $atual);
             });
-            responder(['ok' => true, 'mensagens' => $lista]);
+            responder(['ok' => true, 'mensagens' => $lista, 'aviso' => ler_aviso()['para']]);
+
+        case 'aviso':
+            session_write_close();
+            configurar_aviso(campo(corpo(), 'email'));
+            responder(['ok' => true]);
 
         case 'apagar-mensagem':
             session_write_close();

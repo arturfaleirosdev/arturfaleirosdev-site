@@ -860,11 +860,41 @@ function cartaoMensagem(m) {
   return cartao;
 }
 
+const aviso = { email: '' };
+
+function desenharAviso() {
+  $('#campo-aviso').replaceChildren(campo('aviso-email', 'Receber cópia no meu e-mail', aviso, 'email', {
+    max: limites.email, tipo: 'email', autocomplete: 'email', arrumar: (v) => v.trim(), conferir: conferirEmail,
+    dica: 'Cada mensagem chega também no seu e-mail, e o botão Responder já vai para quem escreveu. Este endereço não aparece no site. Deixe vazio para desligar.' }));
+}
+
+$('#form-aviso').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const envio = $('[type=submit]', evento.target);
+  const retorno = $('#retorno-aviso');
+  aviso.email = $('#aviso-email').value.trim();
+  if (envio.disabled || conferirEmail(aviso.email)) return mudarErro('aviso-email', conferirEmail(aviso.email));
+  mudarErro('aviso-email', '');
+  envio.disabled = true;
+  retorno.textContent = 'Enviando...';
+  try {
+    await pedir('aviso', { email: aviso.email });
+    retorno.textContent = aviso.email ? 'Teste enviado. Confira sua caixa de entrada e o spam.' : 'Cópia por e-mail desligada.';
+  } catch (erro) {
+    retorno.textContent = '';
+    if (erro.http === 401) $('#reentrar').showModal();
+    mudarErro('aviso-email', erro.message);
+  } finally {
+    envio.disabled = false;
+  }
+});
+
 async function carregarMensagens() {
   const lista = $('#lista-mensagens');
   if (!lista.children.length) lista.replaceChildren(el('p', {}, 'Carregando...'));
   try {
-    const { mensagens } = await pedir('mensagens', {});
+    const { mensagens, aviso: destino } = await pedir('mensagens', {});
+    if (!$('#aviso-email') || !aviso.email) { aviso.email = destino; desenharAviso(); }
     lista.replaceChildren(...(mensagens.length ? mensagens.map(cartaoMensagem)
       : [el('div', { class: 'vazio' }, el('h2', {}, 'Nenhuma mensagem ainda'), el('p', {}, 'Quando alguém usar o formulário de contato do site, a mensagem aparece aqui.'))]));
     $('#novas')?.remove();
