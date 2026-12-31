@@ -26,6 +26,7 @@
       <a href="#habilidades">Habilidades</a>
       <a href="#projetos">Projetos</a>
       <a href="#certificados">Certificados</a>
+      <a href="#contato">Contato</a>
       <a href="#fliperama" id="aba-secreta" hidden>Jogos</a>
     </nav>
   </header>
@@ -99,11 +100,27 @@
       <button class="botao" type="button" id="esconder">Esconder de novo</button>
     </section>
 
+    <section class="secao contato" id="contato" aria-labelledby="t-contato">
+      <h2 class="titulo" id="t-contato">Contato</h2>
+      <div class="contato-corpo">
+        <p class="contato-texto">Tem uma ideia, uma vaga ou uma dúvida? Escreva aqui. A mensagem chega direto para mim, e eu respondo no seu e-mail.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" name="nome" type="text" maxlength="80" autocomplete="name" required aria-describedby="e-nome"><p class="campo-erro" id="e-nome"></p></div>
+          <div class="campo"><label for="c-email">E-mail</label><input id="c-email" name="email" type="email" maxlength="200" autocomplete="email" required aria-describedby="e-email"><p class="campo-erro" id="e-email"></p></div>
+          <div class="campo campo-largo"><label for="c-mensagem">Mensagem</label><textarea id="c-mensagem" name="mensagem" rows="6" maxlength="3000" required aria-describedby="e-mensagem"></textarea><p class="campo-erro" id="e-mensagem"></p></div>
+          <div class="isca" aria-hidden="true"><label for="c-site">Deixe vazio</label><input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="campo-largo envio"><button class="botao botao-cheio" type="submit">Enviar mensagem</button><p id="envio-retorno" role="status"></p></div>
+        </form>
+      </div>
+    </section>
+
     <noscript><p class="secao">Este site precisa de JavaScript para mostrar o conteúdo. Ative no navegador e recarregue a página.</p></noscript>
   </main>
 
   <footer class="rodape">
-    <img src="assets/img/logo.svg" alt="AF" width="150" height="80" loading="lazy">
+    <img src="assets/img/logo.svg" alt="" width="120" height="64" loading="lazy">
+    <p class="credito">Desenvolvido por <strong>Artur Faleiros Dev</strong></p>
+    <ul class="rodape-links" id="rodape-links" aria-label="Redes"></ul>
     <button class="botao" type="button" id="pausar" aria-pressed="false">Pausar animações</button>
   </footer>
 

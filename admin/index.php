@@ -6,6 +6,7 @@ require __DIR__ . '/nucleo/comum.php';
 require __DIR__ . '/nucleo/acesso.php';
 require __DIR__ . '/nucleo/conteudo.php';
 require __DIR__ . '/nucleo/imagem.php';
+require __DIR__ . '/nucleo/mensagens.php';
 
 cabecalhos();
 
@@ -87,6 +88,7 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
   <symbol id="i-projetos" viewBox="0 0 24 24"><path d="M3 5h6l2 3h10v11H3z"/></symbol>
   <symbol id="i-certificados" viewBox="0 0 24 24"><path d="M4 4h16v11h-5M9 15H4V4M7.5 8h9M9 12h6v6l-3-2-3 2z"/></symbol>
   <symbol id="i-jogos" viewBox="0 0 24 24"><path d="M6 7h12l3 4v7h-3l-3-3H9l-3 3H3v-7zM8 9.5v4M6 11.5h4M15.5 11.5h2"/></symbol>
+  <symbol id="i-mensagens" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
   <symbol id="i-conta" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V6l2-2h4l2 2v5M12 15v2.5"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 20V5M5.5 11.5L12 5l6.5 6.5"/></symbol>
@@ -110,7 +112,7 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
         $problemas[] = $defeito;
     }
     $secoes = ['sobre' => ['Sobre mim', 'perfil'], 'habilidades' => ['Habilidades', 'habilidades'], 'projetos' => ['Projetos', 'projetos'],
-        'certificados' => ['Certificados', 'certificados'], 'jogos' => ['Jogos ocultos', 'jogos'], 'conta' => ['Conta', 'conta']];
+        'certificados' => ['Certificados', 'certificados'], 'jogos' => ['Jogos ocultos', 'jogos'], 'mensagens' => ['Mensagens', 'mensagens'], 'conta' => ['Conta', 'conta']];
 ?>
 <a class="pular-conteudo" href="#conteudo" id="pular">Pular para o conteúdo</a>
 
@@ -121,8 +123,8 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
     <a class="ver-topo" href="../" target="_blank" rel="noopener">Ver o site<?= $icone('fora') ?><span class="so-leitor"> (abre em outra aba)</span></a>
   </div>
   <nav class="secoes" aria-label="Partes do site">
-<?php foreach ($secoes as $id => [$nome, $desenho]): ?>
-    <a href="#<?= $id ?>"><?= $icone($desenho) ?><?= $nome ?></a>
+<?php $novas = mensagens_novas(); foreach ($secoes as $id => [$nome, $desenho]): ?>
+    <a href="#<?= $id ?>"><?= $icone($desenho) ?><?= $nome ?><?php if ($id === 'mensagens' && $novas): ?><span class="novas" id="novas"><?= $novas ?><span class="so-leitor"> não lidas</span></span><?php endif ?></a>
 <?php endforeach ?>
   </nav>
 </header>
@@ -142,7 +144,14 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
 <?php foreach ($secoes as $id => [$nome]): ?>
     <section id="secao-<?= $id ?>" aria-labelledby="titulo-<?= $id ?>" hidden>
       <h1 id="titulo-<?= $id ?>" tabindex="-1"><?= $nome ?></h1>
-<?php if ($id === 'conta'): ?>
+<?php if ($id === 'mensagens'): ?>
+      <p class="explica">O que as pessoas escreveram no formulário de contato do site. Só você vê.</p>
+      <form id="form-aviso" class="aviso-email" novalidate>
+        <div id="campo-aviso"></div>
+        <div class="linha-botoes"><button class="botao" type="submit">Salvar e enviar teste</button><p id="retorno-aviso" class="retorno" role="status"></p></div>
+      </form>
+      <div id="lista-mensagens"></div>
+<?php elseif ($id === 'conta'): ?>
       <p class="explica">Troque a senha desta área ou encerre a sessão neste aparelho.</p>
 <?php $fixa = senha_configurada() !== null; if ($fixa): ?>
       <div class="bloco">

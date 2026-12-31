@@ -7,7 +7,7 @@
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const ICONES = {
     github: 'M9 19c-4 1.3-4-2.2-6-2.6M15 22v-3.6a3.2 3.2 0 0 0-.9-2.5c3-.3 6.1-1.4 6.1-6.6a5.1 5.1 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.7 1.3a12.700 12.700 0 0 0-6 0C6.400 1.800 5.300 2.200 5.300 2.200a4.800 4.800 0 0 0-.1 3.500 5.100 5.100 0 0 0-1.400 3.600c0 5.200 3.100 6.300 6.100 6.600a3.200 3.200 0 0 0-.9 2.500V22',
-    linkedin: 'M4 9v11M4 4v.5M9 20V9M9 13.500a4 4 0 0 1 8-.5c1.500 0 0 0 0 0v7M17 13v7',
+    linkedin: 'M4 9v11M4 4v.5M9 20V9M9 13a4 4 0 0 1 8 0v7',
     instagram: 'M7 3h10l4 4v10l-4 4H7l-4-4V7zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 7v.1',
     email: 'M3 5h18v14H3zM3 6l9 7 9-7',
     site: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
@@ -61,10 +61,12 @@
 
     const c = p.contatos || {};
     const nomes = { github: 'GitHub', linkedin: 'LinkedIn', instagram: 'Instagram', email: 'E-mail' };
-    $('contatos').replaceChildren(...Object.keys(nomes).flatMap(k => {
+    const links = classe => Object.keys(nomes).flatMap(k => {
       const href = k === 'email' ? (c.email ? `mailto:${c.email}` : '') : linkSeguro(c[k]);
-      return href ? [el('li', {}, botaoLink(href, nomes[k], k))] : [];
-    }));
+      return href ? [el('li', {}, botaoLink(href, nomes[k], k, classe))] : [];
+    });
+    $('contatos').replaceChildren(...links('botao'));
+    $('rodape-links').replaceChildren(...links('rodape-link'));
   }
 
   /* contorno chanfrado da moldura, no tamanho real dela */
@@ -236,7 +238,7 @@
   }
   let digitado = '';
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.target.closest?.('input, textarea')) return;
     digitado = (digitado + e.key.toLowerCase()).slice(-5);
     if (digitado === 'jogar') mostrarJogos(true);
   });
@@ -252,6 +254,43 @@
     history.replaceState(null, '', location.pathname + location.search);
     scrollTo({ top: 0 });
     $('conteudo').focus({ preventScroll: true });
+  });
+
+  /* ---------- contato ---------- */
+  const formulario = $('formulario'), retorno = $('envio-retorno');
+  const marcar = (campo, texto) => {
+    $(`e-${campo}`).textContent = texto || '';
+    texto ? $(`c-${campo}`).setAttribute('aria-invalid', 'true') : $(`c-${campo}`).removeAttribute('aria-invalid');
+  };
+  const marcarTodos = erros => {
+    const com = ['nome', 'email', 'mensagem'].filter(k => { marcar(k, erros[k]); return erros[k]; });
+    if (com.length) $(`c-${com[0]}`).focus();
+    return com.length > 0;
+  };
+  formulario.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) marcar(e.target.name, ''); });
+  formulario.addEventListener('submit', async e => {
+    e.preventDefault();
+    const enviar = formulario.querySelector('button');
+    if (enviar.getAttribute('aria-disabled')) return;
+    const dados = Object.fromEntries([...new FormData(formulario)].map(([k, v]) => [k, v.trim()]));
+    retorno.textContent = retorno.className = '';
+    if (marcarTodos({
+      nome: dados.nome ? '' : 'Escreva seu nome.',
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email) ? '' : 'Confira o e-mail. Exemplo: nome@email.com',
+      mensagem: dados.mensagem ? '' : 'Escreva sua mensagem.'
+    })) return;
+    enviar.setAttribute('aria-disabled', 'true');
+    retorno.textContent = 'Enviando...';
+    let r = null;
+    try {
+      const resposta = await fetch('contato.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+      r = await resposta.json();
+    } catch { /* sem internet ou servidor sem PHP */ }
+    enviar.removeAttribute('aria-disabled');
+    retorno.className = r?.ok ? 'deu-certo' : 'deu-errado';
+    retorno.textContent = r?.ok ? 'Mensagem enviada. Obrigado!' : r?.erro || 'Não foi possível enviar agora. Seu texto continua aqui, tente de novo daqui a pouco.';
+    if (r?.ok) formulario.reset();
+    else if (r?.erros) marcarTodos(r.erros);
   });
 
   /* ---------- menu, seção atual, pausa ---------- */

@@ -158,7 +158,31 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
 .jogos svg { color: var(--ciano); }
 .fliperama.descoberto .titulo { animation: piscar .5s steps(1) backwards; }
 
-.rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-block: 56px 48px; }
+/* ---------- contato e rodapé ---------- */
+.contato-corpo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
+.contato-texto { max-width: 40ch; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.75; }
+.formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; }
+.campo-largo { grid-column: 1 / -1; }
+.campo label { display: block; margin-bottom: 8px; color: var(--prata); font: 500 1.0625rem/1.2 var(--titulo); }
+.campo input, .campo textarea { display: block; width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #5468a8; border-radius: 0; background: var(--vazio); color: var(--prata); transition: border-color .2s; }
+.campo textarea { min-height: 150px; line-height: 1.6; resize: vertical; }
+.campo input:hover, .campo textarea:hover { border-color: var(--ciano); }
+.campo input:focus-visible, .campo textarea:focus-visible { outline-offset: 0; border-color: var(--ciano); }
+.campo [aria-invalid] { border-color: var(--erro); }
+.campo-erro { color: var(--erro); font-size: .9375rem; line-height: 1.45; }
+.campo-erro:not(:empty) { margin-top: 8px; }
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.envio { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.envio [aria-disabled] { opacity: .6; cursor: progress; }
+.deu-certo { color: var(--certo); }
+.deu-errado { flex: 1; min-width: 220px; color: var(--erro); }
+
+.rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; padding-block: 36px 40px; border-top: 1px solid var(--linha); }
+.credito strong { color: var(--prata); font: 600 1.0625rem/1.2 var(--titulo); }
+.rodape-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
+.rodape-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--texto); text-decoration: none; }
+.rodape-link:hover { color: var(--ciano); text-decoration: underline; }
+.rodape .botao { margin-left: auto; }
 
 /* ---------- pausa e telas menores ---------- */
 .parado *, .parado *::before, .parado *::after { animation-play-state: paused !important; }
@@ -178,6 +202,7 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
   .sobre-corpo { grid-template-columns: minmax(0, 1fr); }
   .moldura { width: min(100%, 380px); padding: 16px; }
 
+  .contato-corpo { grid-template-columns: minmax(0, 1fr); }
   .linguagem { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .tecnologias { padding-left: 44px; }
 
@@ -189,6 +214,10 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
   .projeto:last-child:nth-child(odd) h3 { margin-top: 0; }
 }
 @media (max-width: 600px) {
+  .formulario { grid-template-columns: minmax(0, 1fr); }
+  .envio .botao { width: 100%; }
+  .rodape { flex-direction: column; align-items: flex-start; }
+  .rodape .botao { margin-left: 0; }
   .jogos a { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
   .jogos a > span { grid-row: 2; }
   .jogos svg { grid-row: 1 / 3; grid-column: 2; }

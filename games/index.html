@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jogos | Artur Faleiros</title>
+  <meta name="description" content="Jogos feitos por Artur Faleiros para jogar no navegador.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="../assets/img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="biblioteca.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#biblioteca">Pular para os jogos</a>
+  <canvas id="circuito" aria-hidden="true"></canvas>
+
+  <header class="topo">
+    <a class="logo" href="../" aria-label="Ir para o portfólio"><img src="../assets/img/logo-topo.svg" alt="" width="86" height="40"></a>
+    <a class="voltar" href="../">Voltar ao portfólio</a>
+  </header>
+
+  <main id="biblioteca" tabindex="-1">
+    <h1>Jogos</h1>
+    <section class="destaque" id="destaque" aria-live="polite" hidden>
+      <div class="tela" id="tela"></div>
+      <div class="ficha">
+        <h2 id="nome"></h2>
+        <p id="descricao"></p>
+        <a class="botao botao-cheio" id="jogar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+          Jogar<span class="so-leitor" id="jogar-nome"></span>
+        </a>
+      </div>
+    </section>
+    <ul class="capas" id="capas" aria-label="Escolha um jogo"></ul>
+    <p id="vazio" hidden>Nenhum jogo por aqui ainda.</p>
+    <noscript><p>Os jogos precisam de JavaScript. Ative no navegador e recarregue a página.</p></noscript>
+  </main>
+
+  <script src="../assets/fundo.js" defer></script>
+  <script src="biblioteca.js" defer></script>
+</body>
+</html>
