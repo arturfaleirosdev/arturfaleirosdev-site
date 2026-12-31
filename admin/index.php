@@ -16,6 +16,12 @@ if (!preg_match('~(/|\.php)$~', (string) strtok((string) ($_SERVER['REQUEST_URI'
     exit;
 }
 
+try {
+    apagar_tecnologias_de_teste();
+} catch (Throwable) {
+    // a limpeza não pode impedir a administração de abrir
+}
+
 $erro = '';
 $campo = '';
 $sessao_ok = true;

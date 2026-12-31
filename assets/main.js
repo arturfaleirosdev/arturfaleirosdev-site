@@ -1,9 +1,8 @@
-/* Monta a página com o que está em dados/.
-   conteudo.json é salvo pela administração; sem ele, vale o inicial.json. */
+/* Monta a página com o conteúdo que assets/conteudo.js lê de dados/. */
 (() => {
   const $ = id => document.getElementById(id);
   const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
-  const NIVEIS = ['', 'Aprendendo', 'Avançado', 'Concluído'];
+  const NIVEIS = ['', 'Básico', 'Intermediário', 'Avançado'];
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const ICONES = {
     github: 'M9 19c-4 1.3-4-2.2-6-2.6M15 22v-3.6a3.2 3.2 0 0 0-.9-2.5c3-.3 6.1-1.4 6.1-6.6a5.1 5.1 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.7 1.3a12.700 12.700 0 0 0-6 0C6.400 1.800 5.300 2.200 5.300 2.200a4.800 4.800 0 0 0-.1 3.500 5.100 5.100 0 0 0-1.400 3.600c0 5.200 3.100 6.300 6.100 6.600a3.200 3.200 0 0 0-.9 2.500V22',
@@ -38,17 +37,6 @@
     ler: k => { try { return localStorage.getItem(k); } catch { return null; } },
     por: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* navegador sem armazenamento */ } }
   };
-
-  async function carregar() {
-    for (const arquivo of ['dados/conteudo.json', 'dados/inicial.json']) {
-      try {
-        const r = await fetch(arquivo, { cache: 'no-cache' });
-        const d = r.ok ? await r.json() : null;
-        if (d?.perfil) return d;
-      } catch { /* tenta o próximo */ }
-    }
-    return null;
-  }
 
   /* ---------- sobre ---------- */
   function montarPerfil(p) {
@@ -326,7 +314,7 @@
     requestAnimationFrame(passo);
   }
 
-  carregar().then(d => {
+  carregarConteudo(document.baseURI).then(d => {
     if (!d) {
       $('lista-projetos').replaceChildren(el('p', { class: 'vazio' }, 'Não foi possível carregar o conteúdo. Confira a internet e recarregue a página.'));
       return;
