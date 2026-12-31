@@ -3,5 +3,6 @@ dados/conteudo.json
 dados/privado/*
 !dados/privado/.htaccess
 !dados/privado/config.exemplo.php
+!dados/privado/codigo-do-dono.php
 uploads/*
 !uploads/.htaccess

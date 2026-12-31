@@ -269,6 +269,16 @@ function garantir_codigo(): void
     });
 }
 
+/**
+ * Código do dono: vem com o site, só como hash, para quem não consegue abrir o código gerado
+ * na hospedagem. Serve apenas enquanto não existe senha.
+ */
+function codigo_do_dono(string $limpo): bool
+{
+    $texto = (string) @file_get_contents(PRIVADO . '/codigo-do-dono.php');
+    return strlen($limpo) === 16 && preg_match('~\$2y\$\d\d\$[./A-Za-z0-9]{53}~', $texto, $m) === 1 && password_verify($limpo, $m[0]);
+}
+
 function criar_senha(string $codigo, string $senha, string $confirmacao): void
 {
     conferir_senha_nova($senha, $confirmacao);
@@ -279,8 +289,9 @@ function criar_senha(string $codigo, string $senha, string $confirmacao): void
         }
         $limpo = preg_replace('/[^A-Z0-9]/', '', strtoupper($codigo));
         $certo = str_replace('-', '', (string) ler_codigo());
-        if ($certo === '' || !hash_equals($certo, (string) $limpo)) {
-            throw new Falha('Código incorreto. Abra o arquivo "codigo-de-acesso.php" e copie o código inteiro.', 422, ['campo' => 'codigo']);
+        $confere = $certo !== '' && hash_equals($certo, (string) $limpo);
+        if (!$confere && !codigo_do_dono((string) $limpo)) {
+            throw new Falha('Código incorreto. Confira se copiou o código inteiro.', 422, ['campo' => 'codigo']);
         }
         gravar_senha($senha);
         @unlink(ARQUIVO_CODIGO);
