@@ -1,0 +1,53 @@
+/* Biblioteca de jogos: um jogo em destaque e as capas para escolher */
+
+#circuito { position: fixed; z-index: -1; inset: 0 auto auto 0; width: 100%; height: 100vh; pointer-events: none; }
+.topo, main { width: min(1120px, 100% - 2 * clamp(16px, 4vw, 56px)); margin-inline: auto; }
+main { padding-bottom: 56px; }
+main:focus { outline: none; }
+
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
+.logo { display: grid; align-items: center; min-height: 48px; }
+.voltar { display: flex; align-items: center; min-height: 48px; color: var(--texto); font: 500 1.0625rem/1 var(--titulo); }
+.voltar:hover { color: var(--ciano); }
+
+h1 { margin: 10px 0 20px; font-size: clamp(1.75rem, 4vw, 2.5rem); }
+
+/* moldura cortada: a borda é a camada de trás */
+.destaque { --corte: 26px; position: relative; padding: 2px; background: var(--linha-forte); clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte)); }
+.tela { --corte: 25px; position: relative; height: clamp(300px, 56svh, 580px); overflow: hidden; background: var(--painel); clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte)); }
+.tela img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tela::after { content: ''; position: absolute; inset: 0; background: linear-gradient(78deg, rgb(2 4 12 / .94) 8%, rgb(2 4 12 / .72) 34%, transparent 66%), linear-gradient(0deg, rgb(2 4 12 / .6), transparent 45%); }
+.ficha { position: absolute; bottom: 0; left: 0; max-width: 100%; padding: clamp(22px, 4vw, 48px); }
+.ficha h2 { font-size: clamp(2.25rem, 6vw, 4.25rem); font-weight: 700; line-height: 1; overflow-wrap: anywhere; }
+.ficha p { max-width: 38ch; margin: 12px 0 24px; color: var(--prata); font-size: 1.125rem; }
+.ficha h2 + p[hidden] + .botao { margin-top: 24px; }
+.ficha .botao { min-height: 56px; padding-inline: 2.2em; font-size: 1.25rem; }
+
+.capas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin: 24px 0 0; padding: 0; list-style: none; }
+.capa { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--texto); font: 600 1.125rem/1.2 var(--titulo); text-align: left; cursor: pointer; }
+.quadro { --corte: 14px; position: relative; display: block; aspect-ratio: 16 / 9; padding: 2px; background: var(--linha); clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte)); transition: background-color .2s; }
+.quadro > * { width: 100%; height: 100%; clip-path: inherit; }
+.quadro img { object-fit: cover; filter: brightness(.78); transition: filter .25s; }
+.capa > span:last-child { display: block; padding: 10px 2px 4px; }
+.capa:hover .quadro { background: var(--linha-forte); }
+.capa:hover img, .capa[aria-pressed="true"] img { filter: none; }
+.capa[aria-pressed="true"] { color: var(--ciano); }
+.capa[aria-pressed="true"] .quadro { background: var(--ciano); }
+
+/* jogo sem print: as iniciais no lugar */
+.sem-print { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(135deg, var(--painel-2), var(--vazio)); color: var(--linha-forte); font: 700 2.5rem/1 var(--titulo); }
+.tela .sem-print { position: absolute; inset: 0; justify-items: end; padding-right: 10%; font-size: clamp(6rem, 22vw, 15rem); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tela > * { animation: trocar .45s var(--saida); }
+}
+@keyframes trocar { from { opacity: 0; transform: scale(1.04); } }
+
+@media (max-width: 600px) {
+  .tela { height: clamp(300px, 50svh, 440px); }
+  .tela::after { background: linear-gradient(0deg, rgb(2 4 12 / .96) 22%, rgb(2 4 12 / .6) 52%, transparent 82%); }
+  .ficha { right: 0; }
+  .ficha p { margin: 8px 0 18px; font-size: 1.0625rem; }
+  .ficha .botao { width: 100%; }
+  .capas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
