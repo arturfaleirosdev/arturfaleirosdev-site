@@ -39,8 +39,30 @@ function ler_conteudo(): array
             $aviso = 'O arquivo "dados/conteudo.json" está com defeito, então o editor abriu o conteúdo de fábrica. As versões anteriores estão em "dados/privado/copias".';
         }
     }
-    $dados = is_array($dados) ? $dados : json_decode((string) @file_get_contents(ARQUIVO_INICIAL), true);
+    $dados = is_array($dados) ? com_jogos_novos($dados) : conteudo_inicial();
     return [normalizar(is_array($dados) ? $dados : [])[0], $versao, $aviso];
+}
+
+function conteudo_inicial(): array
+{
+    $dados = json_decode((string) @file_get_contents(ARQUIVO_INICIAL), true);
+    return is_array($dados) ? $dados : [];
+}
+
+/** Jogo novo do site entra sozinho na lista salva; o que foi removido está em jogosVistos e não volta. Mesma regra de assets/conteudo.js. */
+function com_jogos_novos(array $d): array
+{
+    $pasta = fn (mixed $e): string => is_string($e) ? rtrim($e, '/') : '';
+    $jogos = is_array($d['jogos'] ?? null) ? $d['jogos'] : [];
+    $vistos = is_array($d['jogosVistos'] ?? null) ? $d['jogosVistos'] : ['games/patocalipse/', 'games/tetris/', 'games/pong/'];
+    $conhecidos = array_map($pasta, [...array_values($vistos), ...array_map(fn ($j) => is_array($j) ? $j['endereco'] ?? '' : '', array_values($jogos))]);
+    foreach (conteudo_inicial()['jogos'] ?? [] as $jogo) {
+        if (!in_array($pasta($jogo['endereco'] ?? ''), $conhecidos, true)) {
+            $jogos[] = $jogo;
+        }
+    }
+    $d['jogos'] = $jogos;
+    return $d;
 }
 
 /* ---------- conferência ---------- */
@@ -119,7 +141,7 @@ function normalizar(array $d): array
                 'tecnologias por habilidade',
                 fn ($t, $kt) => [
                     'nome' => $obrigatorio($t['nome'] ?? '', LIMITES['tecnologia'], "$kt.nome", 'Dê um nome à tecnologia ou remova esta linha.'),
-                    // 1 Aprendendo, 2 Avançado, 3 Concluído. Sem nível, vale o antigo, que ia de 1 a 4 na habilidade.
+                    // 1 Básico, 2 Intermediário, 3 Avançado. Sem nível, vale o antigo, que ia de 1 a 4 na habilidade.
                     'nivel' => is_numeric($t['nivel'] ?? null) ? max(1, min(3, (int) $t['nivel'])) : (($i['nivel'] ?? 1) >= 3 ? 2 : 1),
                     'descricao' => $texto($t['descricao'] ?? '', LIMITES['descricao'], "$kt.descricao"),
                 ]
@@ -215,7 +237,8 @@ function salvar_conteudo(mixed $recebido, string $versao_lida): array
         $n = count($erros);
         throw new Falha($n === 1 ? 'Falta ajustar 1 campo para salvar.' : "Falta ajustar $n campos para salvar.", 422, ['erros' => $erros]);
     }
-    $json = json_encode($conteudo, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    $vistos = array_column(conteudo_inicial()['jogos'] ?? [], 'endereco');
+    $json = json_encode($conteudo + ['jogosVistos' => $vistos], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 
     return com_trava('conteudo', function () use ($conteudo, $json, $versao_lida): array {
         $atual = versao_atual();

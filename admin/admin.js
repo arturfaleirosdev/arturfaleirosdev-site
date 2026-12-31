@@ -407,7 +407,7 @@ function desenharSobre() {
 
 /* ---------- listas ---------- */
 
-const NIVEIS = ['Aprendendo', 'Avançado', 'Concluído'];
+const NIVEIS = ['Básico', 'Intermediário', 'Avançado'];
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const juntar = (partes) => partes.filter(Boolean).join(' · ');
 

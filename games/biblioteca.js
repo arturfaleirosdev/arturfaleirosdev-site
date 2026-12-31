@@ -4,17 +4,6 @@
   const $ = id => document.getElementById(id);
   const raiz = new URL('../', location.href);
 
-  async function carregar() {
-    for (const arquivo of ['dados/conteudo.json', 'dados/inicial.json']) {
-      try {
-        const r = await fetch(new URL(arquivo, raiz), { cache: 'no-cache' });
-        const d = r.ok ? await r.json() : null;
-        if (d?.perfil) return Array.isArray(d.jogos) ? d.jogos : [];
-      } catch { /* tenta o próximo */ }
-    }
-    return [];
-  }
-
   function preparar(j) {
     try {
       const url = new URL(j.endereco, raiz);
@@ -37,8 +26,8 @@
     return img;
   }
 
-  carregar().then(lista => {
-    const jogos = lista.filter(Boolean).flatMap(preparar);
+  carregarConteudo(raiz).then(d => {
+    const jogos = (d?.jogos || []).filter(Boolean).flatMap(preparar);
     if (!jogos.length) { $('vazio').hidden = false; return; }
 
     const botoes = jogos.map(jogo => {
