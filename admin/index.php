@@ -221,7 +221,7 @@ $marca = fn (string $nome): string => $campo === $nome ? ' aria-invalid="true" a
 <?php endif ?>
 
 <?php elseif ($tela === 'criar'): ?>
-  <p>É a primeira vez que esta área é aberta. Para provar que o site é seu, pegue o código que foi guardado dentro da sua hospedagem.</p>
+  <p>É a primeira vez que esta área é aberta. Se você já tem o código do dono, cole ele aqui embaixo e escolha a sua senha. Se não tem, pegue o que foi guardado dentro da sua hospedagem:</p>
   <ol class="passos">
     <li>Entre no painel da Hostinger, escolha este site e abra o <strong>Gerenciador de Arquivos</strong>.</li>
     <li>Entre na pasta onde está o site (quase sempre <strong>public_html</strong>), depois em <strong>dados</strong> e em <strong>privado</strong>.</li>
