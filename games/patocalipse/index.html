@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Patocalipse</title>
+  <meta name="claude:search" content="Jogo de tiro 3D em primeira pessoa no navegador. Você anda por uma piscina ao pôr do sol e estoura patinhos de borracha bravos com uma pistola d'água, em ondas cada vez maiores, com patos dourados e um chefão de óculos escuros. Visual colorido e cartunesco, estilo arena shooter casual.">
+  <meta name="description" content="Jogo de tiro 3D no navegador: defenda a piscina da invasão de patinhos de borracha.">
+  <meta name="theme-color" content="#ff8fb1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="game" aria-label="Arena do jogo"></canvas>
+
+  <div id="hud" hidden>
+    <div class="score-box">
+      <span class="hud-label">Pontos</span>
+      <strong id="score">0</strong>
+    </div>
+    <div id="lives" aria-label="Vidas"></div>
+    <div id="boss" hidden>
+      <span>Patão</span>
+      <div class="boss-bar"><div id="boss-fill"></div></div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="combo"></div>
+    <div id="banner"></div>
+  </div>
+  <div id="pops"></div>
+  <div id="flash"></div>
+
+  <div id="touch" hidden>
+    <div id="stick"><div id="knob"></div></div>
+    <button id="pause-btn" aria-label="Pausar"></button>
+    <button id="jump">Pular</button>
+    <button id="fire">Atirar</button>
+  </div>
+
+  <section id="start" class="screen">
+    <h1 class="title">Patocalipse</h1>
+    <p class="lede">Os patinhos de borracha cansaram da banheira e tomaram a piscina. Pegue a pistola d'água e estoure todos antes que eles te biquem.</p>
+    <p id="loading" class="lede">Enchendo a piscina…</p>
+    <button id="play" class="big-btn" hidden>Jogar</button>
+    <ul class="keys desktop-only">
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</li>
+      <li><kbd>Mouse</kbd> mirar</li>
+      <li><kbd>Clique</kbd> esguichar</li>
+      <li><kbd>Espaço</kbd> pular</li>
+      <li><kbd>Shift</kbd> correr</li>
+    </ul>
+    <p class="keys-touch touch-only">Arraste à esquerda pra andar, à direita pra mirar e segure Atirar.</p>
+    <p id="best-start" class="best"></p>
+  </section>
+
+  <section id="pause" class="screen" hidden>
+    <h2 class="title small">Pausado</h2>
+    <button id="resume" class="big-btn">Continuar</button>
+    <button id="mute" class="link-btn">Desligar som</button>
+    <button id="quit" class="link-btn">Voltar ao menu</button>
+  </section>
+
+  <section id="over" class="screen" hidden>
+    <h2 class="title small">Os patos venceram</h2>
+    <p class="final"><strong id="final-score">0</strong> pontos</p>
+    <p id="final-stats" class="lede"></p>
+    <p id="best" class="best"></p>
+    <button id="again" class="big-btn">Jogar de novo</button>
+    <button id="menu" class="link-btn">Voltar ao menu</button>
+  </section>
+
+  <script>
+    setTimeout(function () {
+      if (!document.body.classList.contains('ready')) {
+        document.getElementById('loading').textContent =
+          'O jogo não carregou. Confira se a pasta lib foi enviada junto e recarregue a página.';
+      }
+    }, 10000);
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
