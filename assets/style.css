@@ -24,6 +24,8 @@ body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica
 .games-controls{display:flex;gap:8px;margin:10px 0}
 button{background:var(--accent);border:none;color:#042028;padding:8px 12px;border-radius:8px;cursor:pointer}
 button:hover{opacity:0.9}
+.game-link{background:var(--accent);color:#042028;padding:8px 12px;border-radius:8px;text-decoration:none;font:inherit;font-size:13.33px}
+.game-link:hover{opacity:0.9}
 .game-area{margin-top:12px;min-height:320px;display:flex;align-items:center;justify-content:center}
 .site-footer{padding:14px 0;color:var(--muted);text-align:center;margin-top:18px}
 @media (max-width:700px){.nav{display:none}.logo{font-size:18px}}
