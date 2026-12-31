@@ -1,0 +1,81 @@
+{
+  "perfil": {
+    "nome": "Artur Faleiros",
+    "chamada": "Aqui ficam as tecnologias que estou aprendendo, os projetos que já fiz e os certificados que conquistei no caminho.",
+    "resumo": "Sou o Artur e estou construindo minha caminhada na tecnologia. Hoje meu foco é Python, e no meio disso também faço páginas web.\n\nEste site junta tudo num lugar só: o que estou estudando agora, o que já saiu do papel e o que terminei de aprender.",
+    "foto": "",
+    "contatos": {
+      "github": "https://github.com/arturfaleirosdev",
+      "linkedin": "",
+      "instagram": "",
+      "email": ""
+    }
+  },
+  "habilidades": [
+    {
+      "nome": "Python",
+      "nivel": 2,
+      "descricao": "Linguagem que uso para trabalhar com dados, imagens e automação.",
+      "tecnologias": [
+        {
+          "nome": "pandas",
+          "descricao": "Organiza e analisa dados em tabelas, como planilhas e arquivos CSV."
+        },
+        {
+          "nome": "OpenCV",
+          "descricao": "Lê e processa imagens e vídeo, para o programa reconhecer o que aparece neles."
+        },
+        {
+          "nome": "SQLite",
+          "descricao": "Banco de dados em um arquivo só."
+        }
+      ]
+    },
+    {
+      "nome": "Web",
+      "nivel": 2,
+      "descricao": "O que uso para criar páginas e jogos que rodam no navegador.",
+      "tecnologias": [
+        {
+          "nome": "HTML",
+          "descricao": "Monta a estrutura da página: textos, imagens, formulários e links."
+        },
+        {
+          "nome": "CSS",
+          "descricao": "Cuida do visual e adapta a página para celular e computador."
+        },
+        {
+          "nome": "JavaScript",
+          "descricao": "Dá vida à página: cliques, animações e jogos."
+        }
+      ]
+    }
+  ],
+  "projetos": [],
+  "certificados": [
+    {
+      "titulo": "Certificado de exemplo",
+      "instituicao": "Nome da instituição",
+      "data": "",
+      "imagem": "assets/img/certificado-exemplo.svg",
+      "link": ""
+    }
+  ],
+  "jogos": [
+    {
+      "nome": "Patocalipse",
+      "descricao": "Tiro 3D contra patinhos de borracha.",
+      "endereco": "games/patocalipse/"
+    },
+    {
+      "nome": "Tetris",
+      "descricao": "O clássico de encaixar peças.",
+      "endereco": "games/tetris/"
+    },
+    {
+      "nome": "Pong",
+      "descricao": "Ping-pong contra o computador.",
+      "endereco": "games/pong/"
+    }
+  ]
+}

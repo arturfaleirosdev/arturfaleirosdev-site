@@ -1,0 +1,33 @@
+# Só imagens saem daqui, e nada é executado.
+Options -Indexes -ExecCGI
+
+# Aceita só nome simples com uma extensão de imagem (barra "foto.php.jpg" também)
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(?![A-Za-z0-9_-]+\.(webp|jpe?g|png)$)">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(?![A-Za-z0-9_-]+\.(webp|jpe?g|png)$)">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# Segunda barreira, caso o servidor ignore as regras acima
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !/[A-Za-z0-9_-]+\.(webp|jpe?g|png)$
+  RewriteRule ^ - [F,L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .phps .cgi .pl .py .sh
+  RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .phps
+  AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "default-src 'none'"
+</IfModule>

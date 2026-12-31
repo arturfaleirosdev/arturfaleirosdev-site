@@ -1,70 +1,126 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Portfólio — Artur Faleiros</title>
-  <link rel="stylesheet" href="/assets/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Artur Faleiros | Portfólio de tecnologia</title>
+  <meta name="description" content="Portfólio de Artur Faleiros: habilidades, projetos e certificados em tecnologia.">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fontes/chakra-petch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <h1 class="logo">Artur Faleiros</h1>
-      <nav class="nav">
-        <a href="#bio">Biografia</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projetos</a>
-        <a href="#certificates">Certificados</a>
-        <a href="#games">Jogos</a>
-      </nav>
-    </div>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <canvas id="circuito" aria-hidden="true"></canvas>
+
+  <header class="topo">
+    <a class="topo-logo" href="#inicio" aria-label="Voltar ao início"><img src="assets/img/logo-topo.svg" alt="" width="87" height="40"></a>
+    <button class="topo-menu" type="button" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="abrir" d="M3 7h18M3 12h12M3 17h18"/><path class="fechar" d="M5 5l14 14M19 5L5 19"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav id="menu" aria-label="Principal">
+      <a href="#sobre">Sobre mim</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#certificados">Certificados</a>
+      <a href="#fliperama" id="aba-secreta" hidden>Jogos</a>
+    </nav>
   </header>
 
-  <main class="container">
-    <section id="bio" class="card">
-      <h2>Biografia</h2>
-      <p id="bioText">Coloque aqui sua biografia — um parágrafo curto sobre você, formação, interesses e o que busca como desenvolvedor.</p>
-    </section>
-
-    <section id="skills" class="card">
-      <h2>Skills</h2>
-      <p>Adicione as tecnologias e habilidades que você domina. Há um exemplo abaixo — edite em <code>/assets/main.js</code>.</p>
-      <ul id="skillsList" class="skills-grid"></ul>
-    </section>
-
-    <section id="projects" class="card">
-      <h2>Projetos</h2>
-      <p>Esta lista busca repositórios públicos do GitHub do usuário <strong>arturfaleirosdev</strong>. Para mostrar apenas projetos selecionados, edite a lista <code>selectedRepos</code> em <code>/assets/main.js</code>.</p>
-      <div id="projectsList" class="projects-grid">Carregando projetos...</div>
-    </section>
-
-    <section id="certificates" class="card">
-      <h2>Certificados</h2>
-      <p>Adicione aqui seus certificados e links para os mesmos.</p>
-      <ul id="certList"></ul>
-    </section>
-
-    <section id="games" class="card">
-      <h2>Jogos</h2>
-      <p>Recriação do Tetris, um jogo de Ping-Pong (Pong) e o Patocalipse, um tiro 3D contra patinhos de borracha. Clique para jogar:</p>
-      <div class="games-controls">
-        <button id="loadTetris">Carregar Tetris</button>
-        <button id="loadPong">Carregar Ping-Pong</button>
-        <a class="game-link" href="/games/patocalipse/">Jogar Patocalipse (3D)</a>
+  <main id="conteudo" tabindex="-1">
+    <section class="abertura" id="inicio">
+      <div class="abertura-texto">
+        <h1 id="nome">Artur Faleiros</h1>
+        <p id="chamada">Aqui ficam as tecnologias que estou aprendendo, os projetos que já fiz e os certificados que conquistei no caminho.</p>
+        <div class="acoes">
+          <a class="botao botao-cheio" href="#projetos">Ver projetos</a>
+          <a class="botao" href="#sobre">Me conhecer</a>
+        </div>
       </div>
 
-      <div id="gameArea" class="game-area">
-        <!-- Os scripts dos jogos serão carregados dinamicamente aqui -->
+      <div class="marca" id="marca">
+        <svg viewBox="430 195 900 500" aria-label="Logo AF" role="img">
+          <defs>
+            <linearGradient id="g-a" gradientUnits="userSpaceOnUse" x1="520" y1="610" x2="760" y2="400"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".35" stop-color="#e4e7f1"/><stop offset="1" stop-color="#eceef4"/></linearGradient>
+            <linearGradient id="g-b" gradientUnits="userSpaceOnUse" x1="1000" y1="310" x2="1290" y2="310"><stop offset="0" stop-color="#eceef4"/><stop offset=".45" stop-color="#a9bff0"/><stop offset=".8" stop-color="#2f86ff"/><stop offset="1" stop-color="#19a2ff"/></linearGradient>
+            <linearGradient id="g-c" gradientUnits="userSpaceOnUse" x1="932" y1="606" x2="990" y2="470"><stop offset="0" stop-color="#2f86ff"/><stop offset=".6" stop-color="#cdd8f4"/><stop offset="1" stop-color="#eceef4"/></linearGradient>
+            <linearGradient id="g-d" gradientUnits="userSpaceOnUse" x1="526" y1="440" x2="775" y2="233"><stop offset="0" stop-color="#1f7bff" stop-opacity="0"/><stop offset=".45" stop-color="#1f9bff"/><stop offset=".7" stop-color="#2f86ff"/><stop offset="1" stop-color="#1f5bff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="g-e" gradientUnits="userSpaceOnUse" x1="1285" y1="480" x2="975" y2="660"><stop offset="0" stop-color="#1f5bff" stop-opacity="0"/><stop offset=".4" stop-color="#1f9bff"/><stop offset=".7" stop-color="#2f86ff"/><stop offset="1" stop-color="#1f5bff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="g-luz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <filter id="brilho" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="20"/></filter>
+            <clipPath id="letras"><path d="M822 275H880L915 327V635L829 541H709L767 479H826L838 493V361L629 580L467 647Z"/><path d="M911 275H1290L1228 344H973Z"/><path d="M973 401H1197L1141 470H1016L932 606V450Z"/></clipPath>
+          </defs>
+          <g class="halo" filter="url(#brilho)" fill="none" stroke="#1668ff" stroke-width="22" stroke-linecap="round"><path d="M475 636L790 306"/><path d="M1225 340L1284 280"/><path d="M936 596L1006 486"/></g>
+          <g class="peca" data-fundo="-10"><path class="canto" pathLength="1" d="M775 233H601L526 306V440" stroke="url(#g-d)"/><path class="canto" pathLength="1" d="M975 660H1204L1285 579V480" stroke="url(#g-e)"/></g>
+          <g class="peca" data-fundo="7"><path class="letra letra-a" d="M822 275H880L915 327V635L829 541H709L767 479H826L838 493V361L629 580L467 647Z" fill="url(#g-a)"/></g>
+          <g class="peca" data-fundo="12"><path class="letra letra-f1" d="M911 275H1290L1228 344H973Z" fill="url(#g-b)"/><path class="letra letra-f2" d="M973 401H1197L1141 470H1016L932 606V450Z" fill="url(#g-c)"/></g>
+          <g clip-path="url(#letras)"><rect class="reflexo" x="300" y="150" width="150" height="620" fill="url(#g-luz)"/></g>
+          <g class="peca" data-fundo="20"><g class="codigo" id="segredo" fill="#1f8cff"><rect x="1000" y="500" width="212" height="120" fill="transparent"/><path d="M1072 526V543L1037 560L1072 578V596L1016 567V553Z"/><path d="M1118 514H1134L1097 606H1080Z"/><path d="M1140 526V543L1175 560L1140 578V596L1196 567V553Z"/></g></g>
+        </svg>
       </div>
     </section>
+
+    <section class="secao sobre" id="sobre" aria-labelledby="t-sobre">
+      <h2 class="titulo" id="t-sobre">Sobre mim</h2>
+      <div class="sobre-corpo">
+        <div class="moldura" id="moldura">
+          <svg class="moldura-traco" aria-hidden="true"><path class="fio"/><path class="luz"/></svg>
+          <div class="moldura-foto cortado" id="foto"></div>
+        </div>
+        <div class="sobre-texto">
+          <div id="resumo"></div>
+          <ul class="contatos" id="contatos" aria-label="Contatos"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="habilidades" aria-labelledby="t-habilidades">
+      <h2 class="titulo" id="t-habilidades">Habilidades</h2>
+      <div id="lista-habilidades"></div>
+    </section>
+
+    <section class="secao" id="projetos" aria-labelledby="t-projetos">
+      <h2 class="titulo" id="t-projetos">Projetos</h2>
+      <div class="projetos" id="lista-projetos"></div>
+    </section>
+
+    <section class="secao" id="certificados" aria-labelledby="t-certificados">
+      <h2 class="titulo" id="t-certificados">Certificados</h2>
+      <div class="certificados" id="lista-certificados"></div>
+    </section>
+
+    <section class="secao fliperama" id="fliperama" aria-labelledby="t-fliperama" tabindex="-1" hidden>
+      <h2 class="titulo" id="t-fliperama">Fliperama</h2>
+      <p class="fliperama-aviso">Você achou a parte escondida. Fiz estes jogos só de brincadeira, escolhe um.</p>
+      <ul class="jogos" id="lista-jogos"></ul>
+      <button class="botao" type="button" id="esconder">Esconder de novo</button>
+    </section>
+
+    <noscript><p class="secao">Este site precisa de JavaScript para mostrar o conteúdo. Ative no navegador e recarregue a página.</p></noscript>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <small>Feito com ❤️ por Artur • <a href="https://github.com/arturfaleirosdev">GitHub</a></small>
-    </div>
+  <footer class="rodape">
+    <img src="assets/img/logo.svg" alt="AF" width="150" height="80" loading="lazy">
+    <button class="botao" type="button" id="pausar" aria-pressed="false">Pausar animações</button>
   </footer>
 
-  <script src="/assets/main.js" defer></script>
+  <dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+    <div class="visor-topo">
+      <div><h2 id="visor-titulo"></h2><p id="visor-detalhe"></p></div>
+      <button class="botao" type="button" id="visor-fechar">Fechar</button>
+    </div>
+    <img id="visor-imagem" alt="">
+    <div class="visor-acoes">
+      <button class="botao" type="button" id="visor-anterior">Anterior</button>
+      <button class="botao" type="button" id="visor-proximo">Próximo</button>
+      <a class="botao" id="visor-link" target="_blank" rel="noopener noreferrer">Verificar certificado</a>
+    </div>
+  </dialog>
+
+  <script src="assets/fundo.js" defer></script>
+  <script src="assets/main.js" defer></script>
 </body>
 </html>

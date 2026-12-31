@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pong | Artur Faleiros</title>
+  <meta name="description" content="Pong contra o computador, feito em JavaScript por Artur Faleiros. Quem fizer 7 pontos primeiro vence.">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/base.css">
+  <link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+  <main class="jogo" id="jogo">
+    <header class="topo">
+      <a class="voltar" href="../../index.html#fliperama">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        Voltar ao portfólio
+      </a>
+      <h1>Pong</h1>
+      <button class="botao pausa" id="pausa" type="button" aria-label="Pausar" disabled>
+        <svg class="icone icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>
+        <svg class="icone icone-seguir" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+      </button>
+    </header>
+
+    <div class="placar" id="placar">
+      <div class="lado lado-voce">
+        <span class="nome">Você</span>
+        <span class="marcas" id="marcas-voce" aria-hidden="true"></span>
+        <span class="valor" id="pontos-voce">0</span>
+      </div>
+      <div class="lado lado-computador">
+        <span class="valor" id="pontos-computador">0</span>
+        <span class="marcas" id="marcas-computador" aria-hidden="true"></span>
+        <span class="nome">Computador</span>
+      </div>
+    </div>
+
+    <div class="palco" id="palco">
+      <div class="moldura" id="moldura">
+        <canvas id="mesa" tabindex="-1" role="img" aria-label="Mesa do Pong"></canvas>
+        <section class="aviso" id="aviso" data-tipo="inicio" aria-labelledby="aviso-titulo">
+          <h2 id="aviso-titulo">Primeiro a fazer 7 vence</h2>
+          <p id="aviso-texto"><span class="so-mouse">Mova sua raquete com o mouse ou com as setas. A tecla P pausa.</span><span class="so-toque">Arraste o dedo em qualquer lugar da tela para mover sua raquete.</span></p>
+          <button class="botao botao-cheio" id="jogar" type="button">Jogar</button>
+        </section>
+      </div>
+    </div>
+
+    <p class="dica">Arraste o dedo para mover sua raquete</p>
+    <p class="so-leitor" id="anuncio" role="status"></p>
+  </main>
+  <script src="jogo.js"></script>
+</body>
+</html>

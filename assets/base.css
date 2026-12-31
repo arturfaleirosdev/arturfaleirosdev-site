@@ -1,0 +1,97 @@
+/* Base visual usada pelo site, pela administração e pelos jogos */
+
+@font-face { font-family: 'Chakra Petch'; font-weight: 500; font-display: swap; src: url('fontes/chakra-petch-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url('fontes/chakra-petch-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 700; font-display: swap; src: url('fontes/chakra-petch-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url('fontes/onest-latin-wght-normal.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+
+  /* cores tiradas da logo */
+  --vazio: #02040c;
+  --fundo: #050918;
+  --painel: #0a1128;
+  --painel-2: #101a3a;
+  --linha: #1e2c5c;
+  --linha-forte: #35509c;
+  --azul: #2f86ff;
+  --ciano: #35bfff;
+  --prata: #eceef4;
+  --texto: #ccd4e8;
+  --suave: #93a1c6;
+  --erro: #ff7a86;
+  --certo: #52dba4;
+
+  --titulo: 'Chakra Petch', 'Trebuchet MS', sans-serif;
+  --corpo: 'Onest', system-ui, sans-serif;
+
+  --corte: 14px;
+  --saida: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--vazio); scrollbar-color: var(--linha-forte) var(--vazio); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--texto);
+  font: 400 1rem/1.65 var(--corpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; color: var(--prata); font-family: var(--titulo); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: var(--ciano); text-underline-offset: .25em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--azul); color: #00040f; }
+:focus-visible { outline: 2px solid var(--ciano); outline-offset: 4px; }
+
+/* canto em 45 graus, o mesmo da logo */
+.cortado {
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+}
+
+/* botões: a borda é uma camada de trás, porque clip-path corta borda comum */
+.botao {
+  --corte: 10px;
+  --borda: var(--linha-forte);
+  --recheio: var(--painel);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  min-height: 48px;
+  padding: .6em 1.4em;
+  border: 0;
+  background: none;
+  color: var(--prata);
+  font: 600 1.0625rem/1.2 var(--titulo);
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+.botao::before, .botao::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+  background: var(--borda);
+  transition: background-color .2s;
+}
+.botao::after { inset: 1.5px; background: var(--recheio); }
+.botao:hover { --borda: var(--ciano); --recheio: var(--painel-2); }
+.botao:active::after { background: var(--linha); }
+.botao[disabled] { opacity: .5; cursor: not-allowed; }
+.botao-cheio { --borda: var(--azul); --recheio: var(--azul); color: #00040f; }
+.botao-cheio:hover { --borda: var(--ciano); --recheio: var(--ciano); }
+.botao-cheio:active::after { background: var(--azul); }
+
+.pular-conteudo { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 10px 16px; background: var(--prata); color: #00040f; transform: translateY(-200%); }
+.pular-conteudo:focus { transform: none; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

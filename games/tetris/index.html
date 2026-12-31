@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tetris | Artur Faleiros</title>
+  <meta name="description" content="Tetris feito em JavaScript por Artur Faleiros, para jogar no computador ou no celular.">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/base.css">
+  <link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+  <main class="jogo" id="jogo">
+    <header class="topo">
+      <a class="voltar" href="../../index.html#fliperama">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        Voltar ao portfólio
+      </a>
+      <h1>Tetris</h1>
+      <button class="botao pausa" id="pausa" type="button" aria-label="Pausar" disabled>
+        <svg class="icone icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>
+        <svg class="icone icone-seguir" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+      </button>
+    </header>
+
+    <dl class="placar">
+      <div class="placar-pontos"><dt>Pontos</dt><dd id="pontos">0</dd></div>
+      <div><dt>Linhas</dt><dd id="linhas">0</dd></div>
+      <div><dt>Nível</dt><dd id="nivel">1</dd></div>
+      <div><dt>Recorde</dt><dd id="recorde">0</dd></div>
+    </dl>
+
+    <div class="palco" id="palco">
+      <div class="moldura" id="moldura">
+        <canvas id="tabuleiro" tabindex="-1" role="img" aria-label="Tabuleiro do Tetris"></canvas>
+        <section class="aviso" id="aviso" data-tipo="inicio" aria-labelledby="aviso-titulo">
+          <h2 id="aviso-titulo">Pronto?</h2>
+          <p id="aviso-texto">Encaixe as peças e feche linhas inteiras.</p>
+          <button class="botao botao-cheio" id="jogar" type="button">Jogar</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="proxima">
+      <h2>Próxima</h2>
+      <canvas id="proxima" role="img" aria-label="Próxima peça"></canvas>
+      <ul class="teclas">
+        <li><span><kbd><svg class="seta" viewBox="0 0 24 24" role="img" aria-label="Seta para a esquerda"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></kbd> <kbd><svg class="seta" viewBox="0 0 24 24" role="img" aria-label="Seta para a direita"><path d="M4 12h15M13 5l7 7-7 7"/></svg></kbd></span> mover</li>
+        <li><span><kbd><svg class="seta" viewBox="0 0 24 24" role="img" aria-label="Seta para cima"><path d="M12 20V5M5 11l7-7 7 7"/></svg></kbd> ou <kbd>Espaço</kbd></span> girar</li>
+        <li><span><kbd><svg class="seta" viewBox="0 0 24 24" role="img" aria-label="Seta para baixo"><path d="M12 4v15M5 13l7 7 7-7"/></svg></kbd></span> descer</li>
+        <li><span><kbd>Enter</kbd></span> soltar de vez</li>
+        <li><span><kbd>P</kbd></span> pausar</li>
+      </ul>
+    </div>
+
+    <div class="comandos">
+      <div class="comandos-esq">
+        <button class="botao" type="button" data-acao="esquerda" aria-label="Mover para a esquerda"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button class="botao" type="button" data-acao="direita" aria-label="Mover para a direita"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+        <button class="botao" type="button" data-acao="descer" aria-label="Descer mais rápido"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button>
+      </div>
+      <div class="comandos-dir">
+        <button class="botao" type="button" data-acao="soltar" aria-label="Soltar até o fundo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg></button>
+        <button class="botao botao-cheio" type="button" data-acao="girar" aria-label="Girar a peça"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2l4 4-4 4M18 6H9l-4 4v5l4 4h6l4-4"/></svg></button>
+      </div>
+    </div>
+
+    <p class="so-leitor" id="anuncio" role="status"></p>
+  </main>
+  <script src="jogo.js"></script>
+</body>
+</html>

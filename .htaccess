@@ -1,0 +1,12 @@
+# Site na Hostinger (LiteSpeed/Apache)
+Options -Indexes
+DirectoryIndex index.html index.php
+AddDefaultCharset utf-8
+
+# esconde arquivos que não são do site (.git, .gitignore, .github)
+RedirectMatch 404 "/\.(?!well-known)"
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
