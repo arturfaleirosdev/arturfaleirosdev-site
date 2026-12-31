@@ -63,7 +63,8 @@ const aberto = {}; // seção -> id do item aberto
 function carregar(conteudo) {
   estado = structuredClone(conteudo);
   for (const nome of ['habilidades', 'projetos', 'certificados', 'jogos']) estado[nome] = estado[nome].map(embrulhar);
-  for (const { dados } of estado.habilidades) dados.tecnologias = dados.tecnologias.map(embrulhar);
+  // Antes o nível era um só, de 1 a 4, para a habilidade inteira.
+  for (const { dados } of estado.habilidades) dados.tecnologias = dados.tecnologias.map((t) => embrulhar({ ...t, nivel: t.nivel ?? (dados.nivel >= 3 ? 2 : 1) }));
   for (const { dados } of estado.projetos) dados.tecnologias = dados.tecnologias.join(', ');
   for (const { dados } of estado.certificados) [dados.ano = '', dados.mes = ''] = dados.data.split('-');
 }
@@ -75,7 +76,7 @@ function montar() {
   return {
     perfil: estado.perfil,
     habilidades: vivos(estado.habilidades).map(({ dados: d }) => ({
-      nome: d.nome, nivel: d.nivel, descricao: d.descricao, tecnologias: vivos(d.tecnologias).map((t) => t.dados),
+      nome: d.nome, descricao: d.descricao, tecnologias: vivos(d.tecnologias).map((t) => t.dados),
     })),
     projetos: vivos(estado.projetos).map(({ dados: d }) => ({ ...d, tecnologias: separar(d.tecnologias) })),
     certificados: vivos(estado.certificados).map(({ dados: d }) => ({
@@ -406,22 +407,21 @@ function desenharSobre() {
 
 /* ---------- listas ---------- */
 
-const NIVEIS = ['Começando', 'Aprendendo', 'Praticando', 'Uso com segurança'];
+const NIVEIS = ['Aprendendo', 'Avançado', 'Concluído'];
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const juntar = (partes) => partes.filter(Boolean).join(' · ');
 
 const LISTAS = {
   habilidades: {
     um: 'habilidade', adicionar: 'Adicionar habilidade', semNome: 'Habilidade sem nome',
-    explica: 'As áreas que você estuda e, dentro de cada uma, as tecnologias que usa.',
+    explica: 'As áreas que você estuda e, dentro de cada uma, as tecnologias que usa. No site, cada área vira uma aba.',
     vazio: 'Nenhuma habilidade ainda',
     convite: 'Comece pela que você mais estuda hoje.',
-    novo: () => ({ nome: '', nivel: 1, descricao: '', tecnologias: [] }),
+    novo: () => ({ nome: '', descricao: '', tecnologias: [] }),
     nome: (d) => d.nome,
-    resumo: (d) => juntar([NIVEIS[d.nivel - 1], vivos(d.tecnologias).map((t) => t.dados.nome).filter(Boolean).join(', ')]),
+    resumo: (d) => vivos(d.tecnologias).map((t) => t.dados.nome).filter(Boolean).join(', '),
     campos: (item, k, aoMudar) => [
       campo(k('nome'), 'Nome', item.dados, 'nome', { max: limites.nome, aoMudar, dica: 'Exemplo: Python, Web, Banco de dados.' }),
-      campoNivel(k('nivel'), item.dados, aoMudar),
       campo(k('descricao'), 'O que você faz com ela', item.dados, 'descricao', { max: limites.descricao, linhas: 2 }),
       el('div', { class: 'tecnologias', id: `tec-${item.id}` }, conteudoTecnologias(item, aoMudar)),
     ],
@@ -475,14 +475,11 @@ const LISTAS = {
   },
 };
 
-function campoNivel(id, dados, aoMudar) {
-  return el('fieldset', { class: 'campo' },
-    el('legend', {}, 'Nível'),
-    el('div', { class: 'niveis' }, NIVEIS.map((nome, i) => el('label', { class: 'nivel' },
-      el('input', {
-        type: 'radio', name: id, value: i + 1, checked: dados.nivel === i + 1,
-        onchange: () => { dados.nivel = i + 1; aoMudar(); houveMudanca(); },
-      }), el('span', {}, nome)))));
+function campoNivel(id, dados) {
+  const escolha = el('select', { id, onchange: () => { dados.nivel = Number(escolha.value); houveMudanca(); } },
+    NIVEIS.map((nome, i) => el('option', { value: i + 1 }, nome)));
+  escolha.value = dados.nivel;
+  return el('div', { class: 'campo' }, el('label', { for: id }, 'Nível'), escolha);
 }
 
 function campoData(id, dados, aoMudar) {
@@ -501,7 +498,7 @@ function conteudoTecnologias(item, aoMudar) {
   const ativos = vivos(lista);
   return [
     el('h3', {}, 'Tecnologias'),
-    el('p', { class: 'dica' }, 'Para cada uma, diga em poucas palavras o que ela faz. Exemplo: pandas, analisa dados em tabelas.'),
+    el('p', { class: 'dica' }, 'Para cada uma, escolha o nível e diga em poucas palavras o que ela faz. Exemplo: pandas, analisa dados em tabelas.'),
     lista.length ? el('ul', { class: 'lista-tec' }, lista.map((tec) => {
       const nome = () => tec.dados.nome.trim() || 'Tecnologia sem nome';
       if (tec.removido) {
@@ -511,6 +508,7 @@ function conteudoTecnologias(item, aoMudar) {
       const mover = (passo) => () => { if (trocarLugar(lista, tec, passo)) { redesenhar(); focarMover(`tec-${tec.id}`, passo); anunciar(`${nome()}: posição ${vivos(lista).indexOf(tec) + 1} de ${ativos.length}.`); } };
       const linha = el('li', { class: 'tec', id: `tec-${tec.id}` },
         campo(`c${tec.id}-nome`, 'Nome', tec.dados, 'nome', { max: limites.tecnologia, aoMudar: () => { rotular(linha, nome()); aoMudar(); }, autocapitalize: 'off' }),
+        campoNivel(`c${tec.id}-nivel`, tec.dados),
         campo(`c${tec.id}-descricao`, 'O que faz', tec.dados, 'descricao', { max: limites.descricao, linhas: 1 }),
         el('div', { class: 'tec-botoes' },
           botaoIcone('Subir', 'subir', mover(-1), { 'data-passo': -1, 'aria-disabled': posicao === 0 ? 'true' : null }),
@@ -519,7 +517,7 @@ function conteudoTecnologias(item, aoMudar) {
       return rotular(linha, nome());
     })) : null,
     ativos.length < limites.tecnologias && botao('Adicionar tecnologia', 'mais', () => {
-      const tec = embrulhar({ nome: '', descricao: '' });
+      const tec = embrulhar({ nome: '', nivel: 1, descricao: '' });
       lista.push(tec);
       redesenhar();
       $(`#c${tec.id}-nome`).focus();

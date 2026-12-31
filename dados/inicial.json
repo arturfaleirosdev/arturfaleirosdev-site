@@ -14,38 +14,42 @@
   "habilidades": [
     {
       "nome": "Python",
-      "nivel": 2,
       "descricao": "Linguagem que uso para trabalhar com dados, imagens e automação.",
       "tecnologias": [
         {
           "nome": "pandas",
+          "nivel": 1,
           "descricao": "Organiza e analisa dados em tabelas, como planilhas e arquivos CSV."
         },
         {
           "nome": "OpenCV",
+          "nivel": 1,
           "descricao": "Lê e processa imagens e vídeo, para o programa reconhecer o que aparece neles."
         },
         {
           "nome": "SQLite",
+          "nivel": 1,
           "descricao": "Banco de dados em um arquivo só."
         }
       ]
     },
     {
       "nome": "Web",
-      "nivel": 2,
       "descricao": "O que uso para criar páginas e jogos que rodam no navegador.",
       "tecnologias": [
         {
           "nome": "HTML",
+          "nivel": 1,
           "descricao": "Monta a estrutura da página: textos, imagens, formulários e links."
         },
         {
           "nome": "CSS",
+          "nivel": 1,
           "descricao": "Cuida do visual e adapta a página para celular e computador."
         },
         {
           "nome": "JavaScript",
+          "nivel": 1,
           "descricao": "Dá vida à página: cliques, animações e jogos."
         }
       ]
@@ -76,6 +80,16 @@
       "nome": "Pong",
       "descricao": "Ping-pong contra o computador.",
       "endereco": "games/pong/"
+    },
+    {
+      "nome": "DOOM",
+      "descricao": "O clássico de 1993, com o episódio 1 inteiro.",
+      "endereco": "games/doom/"
+    },
+    {
+      "nome": "Drone 404",
+      "descricao": "Desvie das torres com um toque só.",
+      "endereco": "games/drone-404/"
     }
   ]
 }

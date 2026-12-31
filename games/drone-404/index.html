@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drone 404 | Artur Faleiros</title>
+  <meta name="description" content="Drone 404, jogo de um toque feito em JavaScript por Artur Faleiros.">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/base.css">
+  <link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+  <main class="jogo" id="jogo">
+    <header class="topo">
+      <a class="voltar" href="../">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        Voltar aos jogos
+      </a>
+      <h1>Drone 404</h1>
+      <button class="botao pausa" id="pausa" type="button" aria-label="Pausar" disabled>
+        <svg class="icone icone-pausar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>
+        <svg class="icone icone-seguir" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+      </button>
+    </header>
+
+    <dl class="placar">
+      <div><dt>Pontos</dt><dd id="pontos">0</dd></div>
+      <div><dt>Recorde</dt><dd id="recorde">0</dd></div>
+    </dl>
+
+    <div class="palco" id="palco">
+      <div class="moldura" id="moldura">
+        <canvas id="tela" tabindex="-1" role="img" aria-label="Drone voando entre torres de servidores"></canvas>
+        <section class="aviso" id="aviso" data-tipo="inicio" aria-labelledby="aviso-titulo">
+          <h2 id="aviso-titulo">Pronto para voar?</h2>
+          <p id="aviso-texto"><span class="so-mouse">Clique ou aperte Espaço para subir. Cada bateria vale 2 pontos. A tecla P pausa.</span><span class="so-toque">Toque na tela para subir. Cada bateria vale 2 pontos.</span></p>
+          <button class="botao botao-cheio" id="jogar" type="button">Jogar</button>
+        </section>
+      </div>
+    </div>
+
+    <p class="so-leitor" id="anuncio" role="status"></p>
+  </main>
+  <script src="jogo.js"></script>
+</body>
+</html>

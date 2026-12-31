@@ -111,7 +111,6 @@ function normalizar(array $d): array
         ],
         'habilidades' => $lista($d['habilidades'] ?? [], LIMITES['habilidades'], 'habilidades', 'habilidades', fn ($i, $k) => [
             'nome' => $obrigatorio($i['nome'] ?? '', LIMITES['nome'], "$k.nome", 'Dê um nome à habilidade ou remova este item.'),
-            'nivel' => max(1, min(4, is_numeric($i['nivel'] ?? null) ? (int) $i['nivel'] : 1)),
             'descricao' => $texto($i['descricao'] ?? '', LIMITES['descricao'], "$k.descricao", true),
             'tecnologias' => $lista(
                 $i['tecnologias'] ?? [],
@@ -120,6 +119,8 @@ function normalizar(array $d): array
                 'tecnologias por habilidade',
                 fn ($t, $kt) => [
                     'nome' => $obrigatorio($t['nome'] ?? '', LIMITES['tecnologia'], "$kt.nome", 'Dê um nome à tecnologia ou remova esta linha.'),
+                    // 1 Aprendendo, 2 Avançado, 3 Concluído. Sem nível, vale o antigo, que ia de 1 a 4 na habilidade.
+                    'nivel' => is_numeric($t['nivel'] ?? null) ? max(1, min(3, (int) $t['nivel'])) : (($i['nivel'] ?? 1) >= 3 ? 2 : 1),
                     'descricao' => $texto($t['descricao'] ?? '', LIMITES['descricao'], "$kt.descricao"),
                 ]
             ),
