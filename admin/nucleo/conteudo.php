@@ -269,3 +269,28 @@ function guardar_copia(): void
         @unlink($velha);
     }
 }
+
+/* ---------- limpeza de uso único ---------- */
+
+/** Apaga cinco tecnologias de teste da área Web. Só age no arquivo salvo em 31/12/2026; depois disso não faz mais nada e pode sair do código. */
+function apagar_tecnologias_de_teste(): void
+{
+    $alvo = 'ae96a64e9fecb2abbaf37e9fc8efe54d8fca295f96e10c869c06f16c012c291d';
+    if (versao_atual() !== $alvo) {
+        return;
+    }
+    com_trava('conteudo', function () use ($alvo): void {
+        $d = json_decode((string) file_get_contents(ARQUIVO_CONTEUDO), true);
+        if (versao_atual() !== $alvo || !is_array($d)) {
+            return;
+        }
+        foreach ($d['habilidades'] as &$h) {
+            if ($h['nome'] === 'Web') {
+                $h['tecnologias'] = array_values(array_filter($h['tecnologias'], fn ($t) => !in_array($t['nome'], ['Asa', 'sasr', 'asa', 'sadsd', 'dasdasd'], true)));
+            }
+        }
+        unset($h);
+        guardar_copia();
+        gravar(ARQUIVO_CONTEUDO, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+    });
+}
