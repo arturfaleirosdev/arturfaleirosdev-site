@@ -6,6 +6,7 @@ require __DIR__ . '/nucleo/comum.php';
 require __DIR__ . '/nucleo/acesso.php';
 require __DIR__ . '/nucleo/conteudo.php';
 require __DIR__ . '/nucleo/imagem.php';
+require __DIR__ . '/nucleo/mensagens.php';
 
 function responder(array $dados, int $http = 200): never
 {
@@ -71,6 +72,22 @@ try {
         case 'imagem':
             session_write_close();
             responder(['ok' => true, 'caminho' => receber_imagem()]);
+
+        // Devolve as mensagens como estavam e já marca todas como lidas
+        case 'mensagens':
+            session_write_close();
+            $lista = [];
+            mudar_mensagens(function (array $atual) use (&$lista): array {
+                $lista = $atual;
+                return array_map(fn ($m) => ['lida' => true] + $m, $atual);
+            });
+            responder(['ok' => true, 'mensagens' => $lista]);
+
+        case 'apagar-mensagem':
+            session_write_close();
+            $id = campo(corpo(), 'id');
+            mudar_mensagens(fn (array $atual) => array_filter($atual, fn ($m) => ($m['id'] ?? '') !== $id));
+            responder(['ok' => true]);
 
         case 'senha':
             $dados = corpo();

@@ -818,7 +818,8 @@ $('#reentrar form').addEventListener('submit', async (evento) => {
     volta.senha = $('#volta-senha').value = '';
     mudarErro('volta-senha', '');
     $('#reentrar').close();
-    salvar();
+    if (secaoAtual() === 'mensagens') carregarMensagens();
+    if (mudou() || falhou) salvar();
   } catch (erro) {
     mudarErro('volta-senha', erro.message);
     $('#volta-senha').focus();
@@ -826,6 +827,52 @@ $('#reentrar form').addEventListener('submit', async (evento) => {
     envio.disabled = false;
   }
 });
+
+/* ---------- mensagens do site ---------- */
+
+function cartaoMensagem(m) {
+  const quando = new Date(m.quando * 1000);
+  const apagar = botao('Apagar', 'remover', async () => {
+    if (!apagar.dataset.certeza) {
+      apagar.dataset.certeza = '1';
+      apagar.lastChild.textContent = 'Apagar mesmo?';
+      return anunciar(`Toque de novo para apagar a mensagem de ${m.nome}.`);
+    }
+    apagar.disabled = true;
+    try {
+      await pedir('apagar-mensagem', { id: m.id });
+      cartao.remove();
+      anunciar('Mensagem apagada.');
+      if (!$('.mensagem')) carregarMensagens();
+      $('#titulo-mensagens').focus({ preventScroll: true });
+    } catch (erro) {
+      apagar.disabled = false;
+      tratarFalha(erro);
+    }
+  });
+  const cartao = el('article', { class: m.lida ? 'mensagem' : 'mensagem mensagem-nova' },
+    el('h2', {}, m.nome, !m.lida && el('span', { class: 'novas' }, 'Nova')),
+    el('p', { class: 'mensagem-dados' }, m.email, ' · ', el('time', { datetime: quando.toISOString() }, quando.toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' }))),
+    el('p', { class: 'mensagem-texto' }, m.texto),
+    el('div', { class: 'linha-botoes' },
+      el('a', { class: 'botao', href: `mailto:${encodeURIComponent(m.email).replace('%40', '@')}?subject=${encodeURIComponent('Sua mensagem no meu site')}` }, icone('mensagens'), 'Responder por e-mail'),
+      apagar));
+  return cartao;
+}
+
+async function carregarMensagens() {
+  const lista = $('#lista-mensagens');
+  if (!lista.children.length) lista.replaceChildren(el('p', {}, 'Carregando...'));
+  try {
+    const { mensagens } = await pedir('mensagens', {});
+    lista.replaceChildren(...(mensagens.length ? mensagens.map(cartaoMensagem)
+      : [el('div', { class: 'vazio' }, el('h2', {}, 'Nenhuma mensagem ainda'), el('p', {}, 'Quando alguém usar o formulário de contato do site, a mensagem aparece aqui.'))]));
+    $('#novas')?.remove();
+  } catch (erro) {
+    lista.replaceChildren(el('p', { class: 'erro' }, erro.message), el('div', { class: 'linha-botoes' }, botao('Tentar de novo', null, carregarMensagens)));
+    if (erro.http === 401) $('#reentrar').showModal();
+  }
+}
 
 /* ---------- navegação ---------- */
 
@@ -839,6 +886,7 @@ function mostrarSecao(focar = true) {
     if (link.hash === `#${atual}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (atual === 'mensagens') carregarMensagens();
   document.title = `${$(`#titulo-${atual}`).textContent} | Administração`;
   if (focar) { scrollTo({ top: 0, behavior: 'instant' }); $(`#titulo-${atual}`).focus({ preventScroll: true }); }
 }

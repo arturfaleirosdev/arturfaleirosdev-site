@@ -252,3 +252,13 @@ dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
 /* foco dentro da forma cortada, senão o contorno some */
 .secoes a:focus-visible { outline-offset: -3px; clip-path: none; }
+
+/* mensagens do formulário de contato */
+.novas { flex: none; min-width: 24px; padding: 3px 8px; background: var(--azul); color: #00040f; font: 600 .875rem/1.3 var(--titulo); text-align: center; }
+.secoes .novas { margin-left: auto; }
+#lista-mensagens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 28px; }
+.mensagem { display: grid; gap: 10px; padding: 22px 24px; border: 1px solid var(--linha); background: var(--painel); }
+.mensagem-nova { border-color: var(--azul); }
+.mensagem h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 1.25rem; overflow-wrap: anywhere; }
+.mensagem-dados { color: var(--suave); font-size: .9375rem; overflow-wrap: anywhere; }
+.mensagem-texto { margin-bottom: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
