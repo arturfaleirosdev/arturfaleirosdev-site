@@ -1,0 +1,124 @@
+/* Pong: a página inteira cabe na tela, sem rolagem.
+   Em pé, a mesa também fica em pé, com a sua raquete embaixo. */
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  background: radial-gradient(80% 60% at 50% 55%, #0a1534, transparent) var(--vazio);
+}
+
+.jogo {
+  display: grid;
+  grid-template: 'topo' auto 'placar' auto 'palco' minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 8px;
+  height: 100dvh;
+  min-height: 300px;
+  padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+.jogando, .jogando .palco { touch-action: none; }
+.jogando .palco { cursor: none; }
+
+.icone { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* topo */
+.topo { grid-area: topo; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.voltar { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--texto); text-decoration: none; }
+.voltar:hover { color: var(--ciano); text-decoration: underline; }
+h1 { font-size: 1.75rem; font-weight: 700; }
+.pausa { justify-self: end; width: 52px; padding: 0; }
+.icone-seguir, .pausado .icone-pausar { display: none; }
+.pausado .icone-seguir { display: block; }
+
+/* placar: número grande e sete marcas, uma por ponto */
+.placar { grid-area: placar; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.lado { display: flex; align-items: center; gap: 18px; }
+.lado-voce { justify-content: flex-end; }
+.nome { color: var(--suave); line-height: 1.2; }
+.valor { min-width: 1ch; color: var(--prata); font: 700 3.25rem/1 var(--titulo); text-align: center; }
+.lado-computador .valor { color: var(--azul); }
+.marcas { display: flex; gap: 3px; }
+.marcas i { width: 13px; height: 16px; background: var(--linha); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: background-color .3s; }
+.lado-voce .marcas i.feito { background: var(--prata); }
+.lado-computador .marcas i.feito { background: var(--azul); }
+
+/* mesa: moldura com os dois cantos cortados e a luz da logo */
+.palco { grid-area: palco; min-height: 0; display: grid; place-items: center; }
+.moldura { --corte: 22px; --dentro: 18px; position: relative; padding: 8px; isolation: isolate; }
+.moldura::before, .moldura::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+  background: linear-gradient(150deg, var(--ciano), var(--azul) 12%, var(--linha) 34%, var(--linha) 66%, var(--azul) 88%, var(--ciano));
+}
+.moldura::after { inset: 2px; background: var(--fundo); }
+canvas { max-width: none; outline: none; }
+canvas, .aviso { clip-path: polygon(var(--dentro) 0, 100% 0, 100% calc(100% - var(--dentro)), calc(100% - var(--dentro)) 100%, 0 100%, 0 var(--dentro)); }
+
+/* aviso por cima da mesa: começo, pausa e fim */
+.aviso { position: absolute; inset: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; background: rgb(3 7 20 / .86); cursor: auto; }
+.aviso h2 { font-size: 2rem; }
+.aviso p { max-width: 38ch; line-height: 1.45; text-wrap: balance; }
+.aviso[data-tipo='inicio'] { background: rgb(3 7 20 / .55); }
+.aviso .botao { margin-top: 8px; }
+.aviso .botao[disabled] { opacity: 1; }
+
+.dica { display: none; }
+.so-toque { display: none; }
+@media (pointer: coarse) {
+  .so-toque { display: inline; }
+  .so-mouse { display: none; }
+}
+
+/* janelas estreitas e celular em pé */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .jogo { padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .topo { grid-template-columns: auto 1fr auto; }
+  h1 { font-size: 1.375rem; text-align: right; }
+  .placar { gap: 24px; }
+  .lado { display: grid; grid-template: 'nome valor' auto 'marcas valor' auto / 1fr auto; gap: 4px 12px; }
+  .lado-computador { grid-template: 'valor nome' auto 'valor marcas' auto / auto 1fr; justify-items: end; }
+  .nome { grid-area: nome; font-size: .9375rem; }
+  .marcas { grid-area: marcas; }
+  .valor { grid-area: valor; font-size: 2.5rem; }
+  .marcas i { width: 12px; height: 12px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  .aviso h2 { font-size: 1.625rem; }
+}
+
+/* em pé no toque: sobra uma faixa para o polegar não cobrir a mesa */
+@media (pointer: coarse) and (max-aspect-ratio: 1/1) {
+  .jogo { grid-template-rows: auto auto minmax(0, 1fr) 48px; grid-template-areas: 'topo' 'placar' 'palco' 'dica'; }
+  .dica { grid-area: dica; display: grid; place-items: center; color: var(--suave); font-size: .9375rem; user-select: none; -webkit-user-select: none; }
+}
+
+/* celular deitado: placar e topo na mesma linha */
+@media (max-height: 500px) and (orientation: landscape) {
+  .jogo {
+    grid-template: 'voltar placar pausa' auto 'palco palco palco' minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    padding: max(6px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .topo { display: contents; }
+  .voltar { grid-area: voltar; }
+  .pausa { grid-area: pausa; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .placar { gap: 28px; align-items: center; }
+  .lado, .lado-computador { display: flex; gap: 12px; }
+  .lado-computador { justify-content: flex-start; }
+  .nome { font-size: .9375rem; }
+  .valor { font-size: 2rem; }
+  .marcas { display: none; }
+  .moldura { --corte: 16px; --dentro: 13px; padding: 6px; }
+  .aviso { inset: 6px; gap: 8px; }
+  .aviso h2 { font-size: 1.5rem; }
+}
+
+/* deitado com largura folgada: as marcas voltam */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 800px) {
+  .marcas { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marcas i { transition: none; }
+}

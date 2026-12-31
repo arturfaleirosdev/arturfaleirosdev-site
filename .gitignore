@@ -1,0 +1,7 @@
+# criados pela area de administracao no servidor
+dados/conteudo.json
+dados/privado/*
+!dados/privado/.htaccess
+!dados/privado/config.exemplo.php
+uploads/*
+!uploads/.htaccess

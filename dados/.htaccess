@@ -1,0 +1,24 @@
+# O site lê conteudo.json e inicial.json. Todo o resto desta pasta fica fechado.
+Options -Indexes
+
+# De propósito só há negação aqui: um "granted" valeria também para a pasta privado.
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(?!(conteudo|inicial)\.json$)">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(?!(conteudo|inicial)\.json$)">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# O navegador sempre confere se há versão nova antes de usar a guardada
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

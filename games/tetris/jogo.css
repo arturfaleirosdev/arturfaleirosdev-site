@@ -1,0 +1,137 @@
+/* Tetris: a página inteira cabe na tela, sem rolagem.
+   Três arranjos: tela larga, celular em pé e celular deitado. */
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  background: radial-gradient(70% 60% at 50% 45%, #0a1534, transparent) var(--vazio);
+}
+
+.jogo {
+  --reserva: 460px; /* largura que o tabuleiro não pode usar */
+  display: grid;
+  grid-template: 'voltar titulo pausa' auto 'placar palco proxima' minmax(0, 1fr) 'esq palco dir' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px 40px;
+  height: 100dvh;
+  min-height: 330px;
+  padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+/* trilhas de circuito, só onde sobra espaço */
+@media (min-width: 1000px) and (min-height: 560px) {
+  body {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' fill='none' stroke='%231e2c5c' stroke-width='2'%3E%3Cpath d='M0 640H150L250 740H420M0 680H130L270 820H330M0 820H90L170 900M1600 200H1470L1380 110H1210M1600 160H1490L1350 20H1290M1600 60H1550L1490 0M0 250H60L130 180V90M1600 700H1530L1470 760V900'/%3E%3Cg fill='%2302040c'%3E%3Cpath d='M430 730l10 10-10 10-10-10zM340 810l10 10-10 10-10-10zM1200 100l10 10-10 10-10-10zM1280 10l10 10-10 10-10-10zM130 70l10 10-10 10-10-10z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat,
+      radial-gradient(70% 60% at 50% 45%, #0a1534, transparent) var(--vazio);
+  }
+}
+
+.icone { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* topo */
+.topo { display: contents; }
+.voltar { grid-area: voltar; justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--texto); text-decoration: none; }
+.voltar:hover { color: var(--ciano); text-decoration: underline; }
+h1 { grid-area: titulo; align-self: center; justify-self: center; font-size: 1.75rem; font-weight: 700; }
+.pausa { grid-area: pausa; justify-self: end; align-self: center; width: 52px; padding: 0; }
+.icone-seguir, .pausado .icone-pausar { display: none; }
+.pausado .icone-seguir { display: block; }
+
+/* placar */
+.placar { grid-area: placar; justify-self: end; align-self: start; display: grid; gap: 18px; width: 170px; margin: 8px 0 0; }
+.placar dt { color: var(--suave); font-size: 1rem; line-height: 1.3; }
+.placar dd { margin: 0; color: var(--prata); font: 600 1.625rem/1.15 var(--titulo); font-variant-numeric: tabular-nums; }
+.placar-pontos dd { font-size: 2.5rem; font-weight: 700; }
+
+/* tabuleiro: moldura com os dois cantos cortados e a luz da logo */
+.palco { grid-area: palco; min-height: 0; display: grid; place-items: center; }
+.moldura { --corte: 14px; --dentro: 7px; position: relative; padding: 8px; isolation: isolate; }
+.moldura::before, .moldura::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+  background: linear-gradient(150deg, var(--ciano), var(--azul) 12%, var(--linha) 34%, var(--linha) 66%, var(--azul) 88%, var(--ciano));
+}
+.moldura::after { inset: 2px; background: var(--fundo); }
+canvas { max-width: none; }
+#tabuleiro { outline: none; touch-action: none; }
+#tabuleiro, .aviso { clip-path: polygon(var(--dentro) 0, 100% 0, 100% calc(100% - var(--dentro)), calc(100% - var(--dentro)) 100%, 0 100%, 0 var(--dentro)); }
+
+/* aviso por cima do tabuleiro: começo, pausa e fim */
+.aviso { position: absolute; inset: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; text-align: center; background: rgb(3 7 20 / .9); }
+.aviso h2 { font-size: 1.75rem; }
+.aviso p { max-width: 22ch; line-height: 1.4; text-wrap: balance; }
+.aviso .botao { margin-top: 6px; }
+.aviso .botao[disabled] { opacity: 1; }
+.aviso[data-tipo='inicio'] { justify-content: flex-start; padding-top: 12%; background: none; }
+
+/* próxima peça e teclas */
+.proxima { grid-area: proxima; justify-self: start; width: 230px; margin-top: 8px; }
+.proxima h2 { color: var(--suave); font: 400 1rem/1.3 var(--corpo); }
+#proxima { width: 128px; height: 76px; margin-top: 8px; }
+.teclas { display: grid; gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; color: var(--suave); }
+.teclas li { white-space: nowrap; display: grid; grid-template-columns: 136px 1fr; align-items: center; }
+kbd { display: inline-block; min-width: 28px; padding: 2px 7px; background: var(--painel-2); color: var(--prata); font: 600 .9375rem/1.5 var(--titulo); text-align: center; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+
+.seta { display: inline-block; width: 16px; height: 16px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: square; }
+
+/* botões de toque */
+.comandos { display: none; }
+.comandos .botao { min-width: 44px; min-height: 58px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.comandos .icone { width: 28px; height: 28px; }
+.comandos .apertado { --borda: var(--ciano); --recheio: var(--linha); }
+.comandos .botao-cheio.apertado { --recheio: var(--ciano); }
+.comandos-esq, .comandos-dir { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.comandos-esq { grid-area: esq; }
+.comandos-dir { grid-area: dir; }
+
+/* tablet deitado: botões embaixo das laterais */
+@media (pointer: coarse) {
+  .comandos { display: contents; }
+  .teclas { display: none; }
+}
+
+/* celular em pé e janelas estreitas */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .jogo {
+    --reserva: 96px;
+    grid-template: 'topo topo' auto 'palco proxima' auto 'palco placar' minmax(0, 1fr) 'comandos comandos' auto / auto minmax(80px, 1fr);
+    gap: 10px 12px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .topo { grid-area: topo; display: flex; align-items: center; gap: 12px; }
+  h1 { flex: 1; font-size: 1.375rem; text-align: right; }
+  .palco { place-items: start center; }
+  .placar { justify-self: stretch; width: auto; margin: 6px 0 0; gap: 12px; }
+  .placar dt, .proxima h2 { font-size: .9375rem; }
+  .placar dd, .placar-pontos dd { font-size: 1.25rem; }
+  .proxima { width: auto; margin: 0; }
+  #proxima { width: 76px; height: 48px; margin-top: 4px; }
+  .teclas { display: none; }
+  .comandos { grid-area: comandos; display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+  .comandos-esq, .comandos-dir { grid-area: auto; }
+}
+
+/* celular deitado: sem faixa no topo, os polegares ficam nas laterais */
+@media (max-height: 500px) and (orientation: landscape) {
+  .jogo {
+    --reserva: 400px;
+    grid-template: 'voltar palco pausa' auto 'placar palco proxima' minmax(0, 1fr) 'esq palco dir' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px 20px;
+    padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .topo, .comandos { display: contents; }
+  h1 { grid-area: pausa; justify-self: start; font-size: 1.375rem; }
+  .moldura { --corte: 10px; --dentro: 5px; padding: 6px; }
+  .aviso { inset: 6px; padding: 8px; gap: 8px; }
+  .aviso h2 { font-size: 1.375rem; }
+  .aviso p { font-size: .9375rem; }
+  .placar { justify-self: stretch; width: auto; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; align-self: center; }
+  .placar dt, .proxima h2 { font-size: .9375rem; }
+  .placar dd, .placar-pontos dd { font-size: 1.375rem; }
+  .proxima { width: auto; margin: 0; align-self: center; }
+  #proxima { width: 108px; height: 64px; }
+  .teclas { display: none; }
+}
