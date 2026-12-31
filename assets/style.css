@@ -77,40 +77,43 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
 .contatos { display: flex; flex-wrap: wrap; gap: 12px; margin: 34px 0 0; padding: 0; list-style: none; }
 .contatos svg, .links svg { flex: none; }
 
-/* ---------- habilidades: linguagem é o chip, tecnologias são os pinos ---------- */
-.linguagem { position: relative; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: clamp(90px, 12vw, 180px); }
-.linguagem + .linguagem { margin-top: clamp(56px, 7vw, 96px); }
-.ligacoes { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.ligacoes path { fill: none; stroke-width: 2; }
-.ligacoes .fio-ligacao { stroke: var(--linha-forte); stroke-dasharray: 1; transition: stroke .3s; }
-.ligacoes .pulso { stroke: var(--ciano); stroke-linecap: round; stroke-dasharray: .1 1.4; stroke-dashoffset: .1; opacity: 0; }
-.ligacoes .aura { stroke: rgb(53 150 255 / .28); stroke-width: 9; }
-.ligacoes g.acesa .fio-ligacao { stroke: var(--ciano); }
-.chip { position: relative; z-index: 1; padding: 2px; --corte: 26px; background: var(--linha-forte); }
-.chip-dentro { --corte: 25px; padding: 34px 32px 32px; background: linear-gradient(150deg, var(--painel-2), var(--painel) 60%); }
-.chip h3 { font-size: clamp(1.875rem, 3vw, 2.5rem); }
-.chip p { margin-top: 12px; }
-.nivel { display: grid; gap: 10px; margin-top: 26px; color: var(--prata); font: 500 1.0625rem/1.2 var(--titulo); }
-.nivel-barras { display: flex; gap: 5px; }
-.nivel-barras i { flex: 1; height: 12px; background: var(--linha); clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+/* ---------- habilidades: abas com as áreas e um painel com as tecnologias ---------- */
+.habilidades { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); align-items: start; gap: 0 28px; }
+.habilidades.sozinha { grid-template-columns: minmax(0, 1fr); }
+.abas { display: grid; gap: 8px; max-height: 620px; padding: 4px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
+.abas[hidden] { display: none; }
+.aba { display: grid; gap: 5px; min-height: 68px; padding: 13px 18px; border: 0; border-left: 3px solid var(--linha); background: none; color: var(--suave); font-size: 1rem; line-height: 1.2; text-align: left; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+.aba strong { color: var(--texto); font: 600 1.25rem/1.2 var(--titulo); overflow-wrap: anywhere; }
+.aba:hover { border-color: var(--azul); }
+.aba[aria-selected="true"] { border-color: var(--ciano); background: linear-gradient(90deg, var(--painel-2), transparent); color: var(--texto); }
+.aba[aria-selected="true"] strong { color: var(--prata); }
+.painel { --corte: 26px; min-width: 0; padding: 2px; background: var(--linha-forte); }
+.painel[hidden] { display: none; }
+.painel-dentro { --corte: 25px; padding: clamp(24px, 3.4vw, 44px); background: linear-gradient(150deg, var(--painel-2), var(--painel) 60%); }
+/* o recorte esconderia o contorno de foco, então ele vai na borda */
+.painel:focus-visible { outline: none; background: var(--ciano); }
+.painel h3 { font-size: clamp(1.875rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+.painel-descricao { max-width: 62ch; margin-top: 10px; }
+.nivel { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--texto); font: 500 1rem/1.2 var(--titulo); }
+.nivel[data-nivel="3"] { color: var(--ciano); }
+.nivel-barras { display: flex; gap: 3px; width: 66px; }
+.nivel-barras i { flex: 1; height: 9px; background: var(--linha); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .nivel-barras i.cheia { background: var(--azul); }
-.tecnologias { position: relative; z-index: 1; display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
-.tecnologias li { position: relative; padding-left: 30px; }
-.tecnologias li::before { content: ''; position: absolute; top: .42em; left: 0; width: 14px; height: 14px; border: 2px solid var(--azul); background: var(--vazio); transform: rotate(45deg); transition: background-color .25s, border-color .25s; }
-.tecnologias li:hover::before { border-color: var(--ciano) !important; background: var(--ciano) !important; }
-.tecnologias h4 { margin: 0; color: var(--prata); font: 600 1.375rem/1.25 var(--titulo); }
-.tecnologias p { max-width: 52ch; margin-top: 4px; }
+.nivel[data-nivel="3"] i { background: var(--ciano); }
+.tecnologias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 26px 32px; margin: 32px 0 0; padding: 30px 0 0; border-top: 1px solid var(--linha); list-style: none; }
+.tecnologias li { position: relative; min-width: 0; padding-left: 28px; }
+.tecnologias li::before { content: ''; position: absolute; top: .4em; left: 2px; width: 12px; height: 12px; border: 2px solid var(--azul); transform: rotate(45deg); transition: background-color .25s, border-color .25s; }
+.tecnologias li:hover::before { border-color: var(--ciano); background: var(--ciano); }
+.tecnologias h4 { margin: 0; color: var(--prata); font: 600 1.25rem/1.25 var(--titulo); overflow-wrap: anywhere; }
+.tecnologias p { margin-top: 8px; line-height: 1.5; }
 
+/* ao trocar de aba, o nível enche e as tecnologias acendem em ordem */
 @media (prefers-reduced-motion: no-preference) {
-  .linguagem.ligada .fio-ligacao { animation: riscar .9s calc(var(--i) * .09s) var(--saida) backwards; }
-  .linguagem.visivel .pulso { animation: pulsar 3.6s calc(1s + var(--i) * .5s) linear infinite; }
-  /* o ponto da tecnologia acende quando o pulso chega nele */
-  .linguagem.visivel .tecnologias li::before { animation: receber 3.6s calc(1s + var(--i) * .5s) linear infinite; }
-  .linguagem.ligada .nivel-barras i.cheia { animation: encher .5s calc(.2s + var(--n) * .12s) var(--saida) backwards; }
+  .painel .nivel-barras i.cheia { animation: encher .4s calc(var(--n) * .07s) var(--saida) backwards; }
+  .painel .tecnologias li::before { animation: receber .7s calc(.1s + var(--i) * .06s) ease-out backwards; }
 }
-@keyframes pulsar { 0% { stroke-dashoffset: .1; opacity: 1; } 45% { stroke-dashoffset: -1; opacity: 1; } 46%, 100% { stroke-dashoffset: -1; opacity: 0; } }
-@keyframes receber { 0%, 40% { border-color: var(--azul); background: var(--vazio); } 45%, 52% { border-color: var(--ciano); background: var(--ciano); } 80%, 100% { border-color: var(--azul); background: var(--vazio); } }
-@keyframes encher { from { clip-path: polygon(9px 0, 9px 0, 0 100%, 0 100%); } }
+@keyframes receber { from { border-color: var(--ciano); background: var(--ciano); } }
+@keyframes encher { from { clip-path: polygon(6px 0, 6px 0, 0 100%, 0 100%); } }
 
 /* ---------- projetos ---------- */
 .projetos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(44px, 6vw, 84px) clamp(24px, 3.4vw, 48px); }
@@ -186,7 +189,7 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
 
 /* ---------- pausa e telas menores ---------- */
 .parado *, .parado *::before, .parado *::after { animation-play-state: paused !important; }
-.parado .luz, .parado .pulso { display: none; }
+.parado .luz { display: none; }
 
 @media (max-width: 900px) {
   .topo-menu { display: flex; }
@@ -203,8 +206,11 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
   .moldura { width: min(100%, 380px); padding: 16px; }
 
   .contato-corpo { grid-template-columns: minmax(0, 1fr); }
-  .linguagem { grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .tecnologias { padding-left: 44px; }
+  /* as áreas viram uma fileira que rola para o lado, dentro dela mesma */
+  .habilidades { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .abas { display: flex; max-height: none; }
+  .aba { flex: none; max-width: 70vw; border-bottom: 3px solid var(--linha); border-left: 0; }
+  .aba[aria-selected="true"] { background: linear-gradient(0deg, var(--painel-2), transparent); }
 
   .projeto, .projeto:nth-child(n) { grid-column: 1 / -1; }
   .capa { height: auto; aspect-ratio: 16 / 10; }
@@ -227,5 +233,5 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background: 
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
   .luz { animation: none; stroke-dasharray: none; stroke: transparent; }
-  .reflexo, .pulso { display: none; }
+  .reflexo { display: none; }
 }

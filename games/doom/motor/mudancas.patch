@@ -1,0 +1,63 @@
+diff --git a/configure.ac b/configure.ac
+index ae1320b..461873c 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -26,7 +26,7 @@ OPT_LEVEL=3
+ if test "$GCC" = "yes"
+ then
+         WARNINGS="-Wall -Wdeclaration-after-statement -Wredundant-decls"
+-        CFLAGS="-O$OPT_LEVEL -g $WARNINGS $orig_CFLAGS"
++        CFLAGS="-O$OPT_LEVEL $WARNINGS $orig_CFLAGS"
+ fi
+ 
+ # PKG_CHECK_MODULES(SDL, [sdl2 >= 2.0.7])
+@@ -115,10 +115,10 @@ AS_IF([test "x$with_libpng" != xno], [
+ 
+ # TODO: We currently link everything against libraries that don't need it.
+ # Use the specific library CFLAGS/LIBS variables instead of setting them here.
+-EMFLAGS="-gsource-map -s INVOKE_RUN=1 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s LEGACY_GL_EMULATION=0 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=0 -s FORCE_FILESYSTEM=1 -s EXTRA_EXPORTED_RUNTIME_METHODS=[['FS','ccall']] -s SAFE_HEAP=1 -s EXIT_RUNTIME=1 -s STACK_OVERFLOW_CHECK=1 -s PROXY_POSIX_SOCKETS=0 -s USE_PTHREADS=0 -s PROXY_TO_PTHREAD=0 -s TOTAL_MEMORY=64MB -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -O3 --source-map-base /"
++EMFLAGS="-s INVOKE_RUN=0 -s USE_SDL=2 -s USE_SDL_MIXER=2 -s USE_SDL_NET=2 -s ASSERTIONS=0 -s WASM=1 -s ALLOW_MEMORY_GROWTH=0 -s FORCE_FILESYSTEM=1 -s EXTRA_EXPORTED_RUNTIME_METHODS=[['FS','callMain']] -s EXIT_RUNTIME=0 -s TOTAL_MEMORY=64MB -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s ASYNCIFY -s ENVIRONMENT=web -O3"
+ 
+ CFLAGS="$CFLAGS $SDL_CFLAGS ${SAMPLERATE_CFLAGS:-} ${PNG_CFLAGS:-} $EMFLAGS"
+-LDFLAGS="$LDFLAGS $SDL_LIBS ${SAMPLERATE_LIBS:-} ${PNG_LIBS:-} $EMFLAGS -lwebsocket.js"
++LDFLAGS="$LDFLAGS $SDL_LIBS ${SAMPLERATE_LIBS:-} ${PNG_LIBS:-} $EMFLAGS -lwebsocket.js -lidbfs.js"
+ 
+ AC_CHECK_LIB(m, log)
+ 
+diff --git a/opl/opl.c b/opl/opl.c
+index a1aa1d9..c21b330 100644
+--- a/opl/opl.c
++++ b/opl/opl.c
+@@ -282,6 +282,12 @@ void OPL_WriteRegister(int reg, int value)
+ 
+ opl_init_result_t OPL_Detect(void)
+ {
++#ifdef __EMSCRIPTEN__
++    // The browser build always uses the emulated OPL3 chip. Probing it would
++    // wait on the audio callback, which cannot run while this thread waits.
++    return OPL_INIT_OPL3;
++#endif
++
+     int result1, result2;
+     int i;
+ 
+diff --git a/src/doom/m_menu.c b/src/doom/m_menu.c
+index 0da4869..1c40573 100644
+--- a/src/doom/m_menu.c
++++ b/src/doom/m_menu.c
+@@ -681,10 +681,15 @@ void M_SaveSelect(int choice)
+     {
+         savegamestrings[choice][0] = 0;
+ 
++#ifdef __EMSCRIPTEN__
++        // Phones have no keyboard here, so an empty slot always gets a name.
++        SetDefaultSaveName(choice);
++#else
+         if (joypadSave)
+         {
+             SetDefaultSaveName(choice);
+         }
++#endif
+     }
+     saveCharIndex = strlen(savegamestrings[choice]);
+ }

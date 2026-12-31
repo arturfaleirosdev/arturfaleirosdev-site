@@ -3,7 +3,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
-  const NIVEIS = ['', 'Começando', 'Aprendendo', 'Praticando', 'Uso com segurança'];
+  const NIVEIS = ['', 'Aprendendo', 'Avançado', 'Concluído'];
   const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const ICONES = {
     github: 'M9 19c-4 1.3-4-2.2-6-2.6M15 22v-3.6a3.2 3.2 0 0 0-.9-2.5c3-.3 6.1-1.4 6.1-6.6a5.1 5.1 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.5s-1.1-.4-3.7 1.3a12.700 12.700 0 0 0-6 0C6.400 1.800 5.300 2.200 5.300 2.200a4.800 4.800 0 0 0-.1 3.500 5.100 5.100 0 0 0-1.400 3.600c0 5.200 3.100 6.300 6.100 6.600a3.200 3.200 0 0 0-.9 2.500V22',
@@ -77,64 +77,47 @@
   }
 
   /* ---------- habilidades ---------- */
+  /* uma aba por área; o painel mostra as tecnologias da área escolhida */
   function montarHabilidades(lista) {
-    $('lista-habilidades').replaceChildren(...lista.map(h => {
-      const n = Math.min(4, Math.max(1, h.nivel | 0));
-      const barras = el('span', { class: 'nivel-barras', 'aria-hidden': 'true' }, ...[1, 2, 3, 4].map(i => el('i', { class: i <= n ? 'cheia' : '', style: `--n:${i}` })));
-      return el('article', { class: 'linguagem' },
-        svg('svg', { class: 'ligacoes', 'aria-hidden': 'true' }),
-        el('div', { class: 'chip cortado' }, el('div', { class: 'chip-dentro cortado' },
-          el('h3', {}, h.nome),
-          h.descricao ? el('p', {}, h.descricao) : null,
-          el('div', { class: 'nivel' }, el('span', {}, `Nível: ${NIVEIS[n].toLowerCase()}`), barras))),
-        el('ul', { class: 'tecnologias' }, ...(h.tecnologias || []).map((t, i) =>
-          el('li', { style: `--i:${i}` }, el('h4', {}, t.nome), t.descricao ? el('p', {}, t.descricao) : null))));
-    }));
+    const alvo = $('lista-habilidades');
+    if (!lista.length) { alvo.replaceChildren(el('p', { class: 'vazio' }, 'As habilidades aparecem aqui em breve.')); return; }
+    const quantas = n => n === 1 ? '1 tecnologia' : `${n} tecnologias`;
 
-    const visao = new IntersectionObserver(es => es.forEach(e => {
-      e.target.classList.toggle('visivel', e.isIntersecting);
-      if (e.isIntersecting) e.target.classList.add('ligada');
-    }), { threshold: 0.25 });
-    const medida = new ResizeObserver(es => es.forEach(e => ligar(e.target)));
-    document.querySelectorAll('.linguagem').forEach(l => {
-      ligar(l); visao.observe(l); medida.observe(l);
-      l.querySelectorAll('.tecnologias li').forEach((li, i) => {
-        li.addEventListener('pointerenter', () => l.querySelectorAll('.ligacoes g')[i]?.classList.add('acesa'));
-        li.addEventListener('pointerleave', () => l.querySelectorAll('.ligacoes g')[i]?.classList.remove('acesa'));
+    /* conteúdo antigo tinha um nível de 1 a 4 para a área inteira */
+    const nivel = (t, area) => {
+      const n = NIVEIS[t.nivel] ? t.nivel : area.nivel >= 3 ? 2 : 1;
+      return el('div', { class: 'nivel', 'data-nivel': n }, el('span', { class: 'nivel-barras', 'aria-hidden': 'true' }, ...[1, 2, 3].map(b => el('i', { class: b <= n ? 'cheia' : '', style: `--n:${b}` }))), el('span', {}, el('span', { class: 'so-leitor' }, 'Nível: '), NIVEIS[n]));
+    };
+
+    const abas = lista.map((h, i) => el('button', { type: 'button', class: 'aba', role: 'tab', id: `aba-${i}`, 'aria-controls': `painel-${i}` },
+      el('strong', {}, h.nome), el('span', {}, quantas((h.tecnologias || []).length))));
+    const paineis = lista.map((h, i) => {
+      return el('div', { class: 'painel cortado', role: 'tabpanel', id: `painel-${i}`, 'aria-labelledby': `aba-${i}`, tabindex: 0 }, el('div', { class: 'painel-dentro cortado' },
+        el('h3', {}, h.nome), h.descricao ? el('p', { class: 'painel-descricao' }, h.descricao) : null,
+        h.tecnologias?.length ? el('ul', { class: 'tecnologias' }, ...h.tecnologias.map((t, k) =>
+          el('li', { style: `--i:${Math.min(k, 10)}` }, el('h4', {}, t.nome), nivel(t, h), t.descricao ? el('p', {}, t.descricao) : null))) : null));
+    });
+
+    const caixa = el('div', { class: 'abas', role: 'tablist', 'aria-label': 'Áreas', hidden: lista.length < 2 }, ...abas);
+    const escolher = (i, focar) => {
+      abas.forEach((a, k) => { a.setAttribute('aria-selected', k === i); a.tabIndex = k === i ? 0 : -1; paineis[k].hidden = k !== i; });
+      if (!focar) return;
+      abas[i].focus({ preventScroll: true });
+      abas[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    abas.forEach((a, i) => {
+      a.addEventListener('click', () => escolher(i, true));
+      a.addEventListener('keydown', e => {
+        const passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        const novo = passo ? (i + passo + abas.length) % abas.length : { Home: 0, End: abas.length - 1 }[e.key];
+        if (novo === undefined) return;
+        e.preventDefault();
+        escolher(novo, true);
       });
     });
-  }
-
-  /* fios do chip até cada tecnologia, sempre com dobra de 45 graus */
-  function ligar(linguagem) {
-    const base = linguagem.getBoundingClientRect();
-    const chip = linguagem.querySelector('.chip').getBoundingClientRect();
-    const pinos = [...linguagem.querySelectorAll('.tecnologias li')];
-    const estreito = innerWidth <= 900;
-    const caminhos = pinos.map((li, i) => {
-      const r = li.getBoundingClientRect();
-      const x2 = r.left - base.left - 5, y2 = r.top - base.top + 14;
-      if (estreito) {
-        const x1 = 22, y1 = chip.bottom - base.top - 2;
-        return `M${x1} ${y1}V${y2 - 14}L${x1 + 14} ${y2}H${x2}`;
-      }
-      const x1 = chip.right - base.left, meio = chip.top - base.top + chip.height / 2;
-      const y1 = meio + (i - (pinos.length - 1) / 2) * 20;
-      const dy = y2 - y1, sentido = Math.sign(dy), vao = x2 - x1;
-      /* fios de fora dobram primeiro, para nunca se cruzarem */
-      const ordem = Math.abs(i - (pinos.length - 1) / 2);
-      const inicio = x1 + Math.max(14, vao * 0.42 - ordem * 16);
-      const diagonal = Math.min(Math.abs(dy), 34);
-      if (Math.abs(dy) <= 34) return `M${x1} ${y1}H${inicio}L${inicio + diagonal} ${y2}H${x2}`;
-      return `M${x1} ${y1}H${inicio}L${inicio + 17} ${y1 + 17 * sentido}V${y2 - 17 * sentido}L${inicio + 34} ${y2}H${x2}`;
-    });
-    const quadro = linguagem.querySelector('.ligacoes');
-    if (quadro.childElementCount === caminhos.length) {
-      [...quadro.children].forEach((g, i) => [...g.children].forEach(p => p.setAttribute('d', caminhos[i])));
-    } else {
-      quadro.replaceChildren(...caminhos.map((d, i) => svg('g', { style: `--i:${i}` },
-        svg('path', { class: 'fio-ligacao', d, pathLength: 1 }), svg('path', { class: 'pulso aura', d, pathLength: 1 }), svg('path', { class: 'pulso', d, pathLength: 1 }))));
-    }
+    escolher(0);
+    alvo.className = lista.length < 2 ? 'habilidades sozinha' : 'habilidades';
+    alvo.replaceChildren(caixa, ...paineis);
   }
 
   /* ---------- projetos ---------- */

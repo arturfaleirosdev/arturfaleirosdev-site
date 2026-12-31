@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DOOM | Artur Faleiros</title>
+  <meta name="description" content="O DOOM de 1993 rodando no navegador, com o episódio 1 da versão shareware.">
+  <meta name="theme-color" content="#02040c">
+  <link rel="icon" href="../../assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/base.css">
+  <link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+  <main class="jogo" id="jogo">
+    <header class="topo">
+      <a class="voltar" href="../">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        Voltar aos jogos
+      </a>
+      <h1>DOOM</h1>
+      <button class="botao cheia" id="cheia" type="button" aria-label="Tela cheia" hidden>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+      </button>
+    </header>
+
+    <div class="palco" id="palco">
+      <canvas id="canvas" tabindex="-1" role="img" aria-label="Tela do DOOM"></canvas>
+      <section class="aviso" id="aviso" aria-labelledby="aviso-titulo">
+        <h2 id="aviso-titulo">DOOM, 1993</h2>
+        <p id="aviso-texto">O episódio 1 completo, com som. São 6&nbsp;MB para baixar. Tem violência e sangue.</p>
+        <dl class="teclas" id="teclas">
+          <div><dt>W A S D</dt><dd>andar</dd></div>
+          <div><dt>Mouse ou setas</dt><dd>virar</dd></div>
+          <div><dt>Clique ou Espaço</dt><dd>atirar</dd></div>
+          <div><dt>E</dt><dd>abrir portas</dd></div>
+          <div><dt>Shift</dt><dd>correr</dd></div>
+          <div><dt>1 a 7</dt><dd>trocar de arma</dd></div>
+          <div><dt>Esc</dt><dd>menu, salvar e carregar</dd></div>
+        </dl>
+        <progress id="barra" max="1" value="0" aria-label="Baixando o jogo" hidden></progress>
+        <button class="botao botao-cheio" id="jogar" type="button">Jogar</button>
+      </section>
+    </div>
+
+    <div class="toque" id="toque" hidden>
+      <div class="direcao" id="direcao" aria-label="Andar e virar" role="group"><span id="alavanca"></span></div>
+      <div class="extras">
+        <button type="button" data-tecla="Escape">Menu</button>
+        <button type="button" data-tecla="Enter">OK</button>
+        <button type="button" id="arma">Arma</button>
+      </div>
+      <div class="acoes">
+        <button type="button" data-tecla="KeyE">Abrir</button>
+        <button type="button" class="tiro" data-tecla="Space">Atirar</button>
+      </div>
+    </div>
+
+    <p class="creditos">DOOM © 1994 id Software, versão shareware. <a href="motor/LEIA-ME.txt">Licenças e código do motor</a></p>
+  </main>
+  <script src="pagina.js"></script>
+</body>
+</html>

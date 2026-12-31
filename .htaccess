@@ -9,4 +9,15 @@ RedirectMatch 404 "/\.(?!well-known)"
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # o navegador confere se há versão nova antes de usar a guardada; sem isso,
+  # depois de uma atualização, a página nova aparece com o visual antigo
+  <FilesMatch "\.(html|css|js|wasm)$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  <FilesMatch "\.(html|css|js|wasm)$">
+    ExpiresActive Off
+  </FilesMatch>
 </IfModule>

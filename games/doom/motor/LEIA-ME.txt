@@ -1,0 +1,9 @@
+De onde vem cada arquivo
+
+- doom.js e doom.wasm: Chocolate Doom para navegador, licença GPL 2 (LICENCA-MOTOR.txt).
+  - Código-fonte: https://github.com/cloudflare/doom-wasm, commit 65e0d3ae2ffa604155eebd96ed40da6567bd08f4.
+  - Mudanças feitas aqui, em dezembro de 2026: mudancas.patch (opções de compilação, o início da música, que travava o navegador, e um nome automático ao salvar).
+  - Para compilar: Emscripten 2.0.15, git apply mudancas.patch e scripts/build.sh.
+- doom1.wad: DOOM shareware 1.9, episódio 1, © 1994 id Software, sem nenhuma alteração.
+  A id Software liberou a distribuição gratuita (LICENCA-EPISODIO.txt). Não pode ser vendido.
+- default.cfg: teclas e volume do jogo.
